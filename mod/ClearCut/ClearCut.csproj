@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>ClearCut</AssemblyName>
+    <RootNamespace>ClearCut</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- CelesteDir 优先级：-p:CelesteDir=... > 环境变量 CELESTE_DIR > 存在的常见 Steam 默认目录 -->
+    <CelesteDir Condition="'$(CelesteDir)' == '' and '$(CELESTE_DIR)' != ''">$(CELESTE_DIR)</CelesteDir>
+    <CelesteDir Condition="'$(CelesteDir)' == '' and Exists('C:\Program Files (x86)\Steam\steamapps\common\Celeste\Celeste.dll')">C:\Program Files (x86)\Steam\steamapps\common\Celeste</CelesteDir>
+    <CelesteDir Condition="'$(CelesteDir)' == '' and Exists('C:\Program Files\Steam\steamapps\common\Celeste\Celeste.dll')">C:\Program Files\Steam\steamapps\common\Celeste</CelesteDir>
+    <DeployToMods Condition="'$(DeployToMods)' == ''">true</DeployToMods>
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Celeste">
+      <HintPath>$(CelesteDir)\Celeste.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Celeste.Mod.mm">
+      <HintPath>$(CelesteDir)\Celeste.Mod.mm.dll</HintPath>
+      <Private>false</Private>
+      <Aliases>mm</Aliases>
+    </Reference>
+    <Reference Include="FNA">
+      <HintPath>$(CelesteDir)\FNA.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="MMHOOK_Celeste">
+      <HintPath>$(CelesteDir)\MMHOOK_Celeste.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="CheckCelesteDir" BeforeTargets="ResolveReferences">
+    <Error Condition="'$(CelesteDir)' == '' or !Exists('$(CelesteDir)\Celeste.dll')"
+           Text="找不到 Celeste.dll：请用 -p:CelesteDir=&quot;&lt;Celeste安装目录&gt;&quot; 或设置环境变量 CELESTE_DIR。（当前 CelesteDir='$(CelesteDir)'）" />
+  </Target>
+
+  <Target Name="DeployToGameMods" AfterTargets="Build" Condition="'$(DeployToMods)' == 'true'">
+    <MakeDir Directories="$(CelesteDir)\Mods\ClearCut\bin" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(CelesteDir)\Mods\ClearCut\bin" OverwriteReadOnlyFiles="true" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\everest.yaml" DestinationFolder="$(CelesteDir)\Mods\ClearCut" OverwriteReadOnlyFiles="true" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\everest.yaml" DestinationFolder="$(TargetDir)" OverwriteReadOnlyFiles="true" />
+  </Target>
+
+</Project>

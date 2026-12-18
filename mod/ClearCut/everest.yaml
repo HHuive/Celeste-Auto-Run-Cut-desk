@@ -1,0 +1,6 @@
+- Name: Celeste Auto Run Cut desk
+  Version: 0.1.0
+  DLL: bin/ClearCut.dll
+  Dependencies:
+    - Name: Everest
+      Version: 1.6696

@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Celeste Auto Run Cut desk · 蔚蓝跑图自动剪辑台 — 功能与片段选择逻辑说明</title>
+<style>
+  :root{
+    --bg:#0a0f16; --bg2:#0e1620; --panel:#111b27; --panel2:#152232; --line:#223247; --line2:#2d425a;
+    --ink:#e8f0f8; --muted:#93a7bc; --dim:#6f849a;
+    --teal:#2dd4bf; --teal-soft:rgba(45,212,191,.14); --teal-line:rgba(45,212,191,.45);
+    --amber:#fbbf24; --amber-soft:rgba(251,191,36,.13); --amber-line:rgba(251,191,36,.45);
+    --rose:#fb7185; --rose-soft:rgba(251,113,133,.14); --rose-line:rgba(251,113,133,.45);
+    --sky:#7dd3fc; --sky-soft:rgba(125,211,252,.12); --sky-line:rgba(125,211,252,.42);
+    --violet:#c4b5fd; --violet-soft:rgba(196,181,253,.12); --violet-line:rgba(196,181,253,.42);
+    --mono:"Cascadia Mono","Consolas","SFMono-Regular",Menlo,monospace;
+    --sans:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC","Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:
+      radial-gradient(1200px 500px at 18% -8%, rgba(45,212,191,.09), transparent 60%),
+      radial-gradient(900px 420px at 88% 0%, rgba(125,211,252,.07), transparent 55%),
+      var(--bg);
+    color:var(--ink);font:15px/1.78 var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:var(--sky);text-decoration:none}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 22px}
+  header.hero{padding:46px 0 24px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(17,27,39,.75),rgba(10,15,22,0))}
+  .brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-weight:800;letter-spacing:.3px}
+  .brand .en{font-size:20px;color:var(--ink)}
+  .brand .cn{font-size:15px;color:var(--teal);font-weight:700}
+  .hero h1{font-size:34px;line-height:1.28;margin:14px 0 10px;letter-spacing:-.2px}
+  .hero .lead{font-size:16.5px;color:#c6d5e6;max-width:880px;margin:0 0 16px}
+  .hero .lead b{color:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{font-size:12.5px;padding:4px 11px;border:1px solid var(--line2);border-radius:999px;color:#bcd0e4;background:rgba(17,27,39,.7)}
+  .chip.t{border-color:var(--teal-line);color:#a7f3e8;background:var(--teal-soft)}
+  nav.toc{position:sticky;top:0;z-index:20;background:rgba(10,15,22,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:9px 0}
+  nav.toc .wrap{display:flex;gap:6px;flex-wrap:wrap}
+  nav.toc a{font-size:12.5px;color:var(--muted);padding:4px 10px;border-radius:7px;border:1px solid transparent}
+  nav.toc a:hover{color:var(--ink);background:var(--panel);border-color:var(--line)}
+  main{padding:10px 0 30px}
+  section{padding:34px 0 8px;border-bottom:1px dashed var(--line)}
+  section:last-of-type{border-bottom:0}
+  .kicker{font-size:12px;letter-spacing:.16em;color:var(--teal);font-weight:700;text-transform:uppercase}
+  h2{font-size:24px;margin:4px 0 12px;letter-spacing:-.1px}
+  h3{font-size:17px;margin:24px 0 8px;color:#dbe9f7}
+  h3 .num{display:inline-block;min-width:26px;color:var(--teal);font-family:var(--mono);font-size:14px}
+  p{margin:8px 0}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .hl{color:var(--teal);font-weight:700}
+  .hl-amber{color:var(--amber);font-weight:700}
+  .hl-rose{color:var(--rose);font-weight:700}
+  .card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+  .card.tl{border-left:3px solid var(--teal)}
+  .card.am{border-left:3px solid var(--amber)}
+  .card.rs{border-left:3px solid var(--rose)}
+  .card.sk{border-left:3px solid var(--sky)}
+  .card h4{margin:0 0 4px;font-size:15px}
+  .grid{display:grid;gap:12px}
+  .grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grid.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+  @media(max-width:880px){.grid.g5,.grid.g3,.grid.g2{grid-template-columns:1fr}}
+  .role{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 14px}
+  .role .rn{font-weight:800;font-size:14.5px;margin-bottom:2px}
+  .role .rd{font-size:12.5px;color:var(--muted);line-height:1.65}
+  .role .rt{font-family:var(--mono);font-size:11.5px;color:var(--teal);margin-bottom:6px;display:inline-block;border:1px solid var(--teal-line);padding:1px 7px;border-radius:6px;background:var(--teal-soft)}
+  table{width:100%;border-collapse:separate;border-spacing:0;margin:12px 0;font-size:13.5px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  th{background:#0f1a27;color:#cfe0f1;font-weight:700;font-size:12.5px;letter-spacing:.02em}
+  td{color:#d4e1ee;background:rgba(14,22,32,.55)}
+  tbody tr:nth-child(even) td{background:rgba(17,26,38,.55)}
+  td b{color:#fff}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:6px;border:1px solid var(--teal-line);background:var(--teal-soft);color:#a7f3e8;font-weight:700;white-space:nowrap}
+  .tag.a{border-color:var(--amber-line);background:var(--amber-soft);color:#fde68a}
+  .tag.r{border-color:var(--rose-line);background:var(--rose-soft);color:#fecdd3}
+  .tag.s{border-color:var(--sky-line);background:var(--sky-soft);color:#bae6fd}
+  .tag.v{border-color:var(--violet-line);background:var(--violet-soft);color:#ddd6fe}
+  .tag.m{border-color:var(--line2);background:rgba(148,163,184,.1);color:#b6c6d8}
+  .tag+.tag{margin-left:4px}
+  ul.clean{margin:8px 0;padding-left:0;list-style:none}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0;font-size:14px}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.72em;width:7px;height:7px;border-radius:2px;background:var(--teal);opacity:.85}
+  ul.clean li b{color:#fff}
+  ol.steps{margin:10px 0;padding-left:0;counter-reset:st;list-style:none}
+  ol.steps li{counter-increment:st;position:relative;padding:9px 12px 9px 46px;margin:8px 0;background:rgba(17,27,39,.6);border:1px solid var(--line);border-radius:10px;font-size:14px}
+  ol.steps li::before{content:counter(st);position:absolute;left:12px;top:9px;width:23px;height:23px;border-radius:50%;background:var(--teal-soft);border:1px solid var(--teal-line);color:#99f6e4;font:700 12.5px/22px var(--mono);text-align:center}
+  figure{margin:16px 0 18px;padding:14px;background:linear-gradient(180deg,#0e1926,#0b141d);border:1px solid var(--line);border-radius:16px}
+  figure svg{display:block;width:100%;height:auto}
+  figcaption{font-size:12.5px;color:var(--muted);margin-top:8px;padding:0 4px}
+  figcaption b{color:#cfe0f1}
+  /* SVG styles */
+  .sv-box{fill:#132131;stroke:#33495f;stroke-width:1.4}
+  .sv-box.soft{fill:#101b28;stroke:#2a3c52}
+  .sv-box.t{fill:#0f2f2d;stroke:rgba(45,212,191,.6)}
+  .sv-box.g{fill:#2a2312;stroke:rgba(251,191,36,.6)}
+  .sv-box.s{fill:#0f2536;stroke:rgba(125,211,252,.55)}
+  .sv-box.r{fill:#2b1720;stroke:rgba(251,113,133,.55)}
+  .sv-title{fill:#eaf4ff;font:700 13.5px var(--sans)}
+  .sv-sub{fill:#a9bccf;font:12px var(--sans)}
+  .sv-small{fill:#8ea4ba;font:11.5px var(--sans)}
+  .sv-arrow{fill:none;stroke:#7ea6c9;stroke-width:1.6;marker-end:url(#arr)}
+  .sv-arrow.t{stroke:#49d3c1;marker-end:url(#arrT)}
+  .sv-arrow.g{stroke:#e7b54a;marker-end:url(#arrG)}
+  .sv-arrow.r{stroke:#f08ca0;marker-end:url(#arrR)}
+  .sv-loop{fill:none;stroke:#6a849c;stroke-width:1.4;stroke-dasharray:5 5;marker-end:url(#arr)}
+  .sv-lbl{fill:#a7bfd6;font:11.5px var(--sans)}
+  /* timeline */
+  .tl{overflow-x:auto;padding-bottom:4px}
+  .tl-in{min-width:720px}
+  .tl-row{display:flex;align-items:stretch;gap:10px;margin:8px 0}
+  .tl-lab{width:78px;flex:none;font-size:12px;color:var(--muted);padding-top:9px;text-align:right;font-weight:700}
+  .tl-bar{flex:1;display:flex;gap:3px;min-height:40px}
+  .seg{display:flex;align-items:center;padding:6px 10px;border-radius:8px;font-size:12px;line-height:1.45;border:1px solid;overflow:hidden}
+  .seg b{font-family:var(--mono);font-weight:700;margin-left:6px;white-space:nowrap}
+  .seg.keep{background:rgba(45,212,191,.14);border-color:var(--teal-line);color:#d5fbf4}
+  .seg.dead{background:repeating-linear-gradient(135deg,rgba(251,113,133,.10),rgba(251,113,133,.10) 7px,rgba(251,113,133,.03) 7px,rgba(251,113,133,.03) 14px);border-color:rgba(251,113,133,.35);color:#fda4af;text-decoration:line-through;text-decoration-color:rgba(251,113,133,.5)}
+  .seg.piece{background:rgba(45,212,191,.2);border-color:var(--teal);color:#eafffb;font-weight:700}
+  .seg.piece2{background:rgba(125,211,252,.16);border-color:var(--sky-line);color:#e0f4ff;font-weight:700}
+  .tl-cap{font-size:12.5px;color:var(--muted);margin:6px 0 0 88px}
+  .tl-cap b{color:#99f6e8}
+  /* order demo */
+  .od{display:grid;gap:10px}
+  .od-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .od-lab{width:96px;flex:none;font-size:12.5px;color:var(--muted);font-weight:700;text-align:right}
+  .seq{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1}
+  .tok{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:28px;padding:0 9px;border-radius:8px;border:1px solid var(--line2);background:#132131;color:#dbe9f7;font:700 12.5px var(--mono)}
+  .tok.t{border-color:var(--teal-line);background:var(--teal-soft);color:#a7f3e8}
+  .tok.a{border-color:var(--amber-line);background:var(--amber-soft);color:#fde68a}
+  .tok.s{border-color:var(--sky-line);background:var(--sky-soft);color:#bae6fd}
+  .tok.x{border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.08);color:#fda4af;text-decoration:line-through}
+  .arr{color:#6e86a0;font-size:12px}
+  .note{font-size:12.5px;color:var(--muted)}
+  .callout{border:1px solid var(--teal-line);background:linear-gradient(180deg,rgba(45,212,191,.09),rgba(45,212,191,.03));border-radius:12px;padding:12px 15px;margin:12px 0;font-size:14px}
+  .callout.am{border-color:var(--amber-line);background:linear-gradient(180deg,rgba(251,191,36,.09),rgba(251,191,36,.03))}
+  .callout.rs{border-color:var(--rose-line);background:linear-gradient(180deg,rgba(251,113,133,.09),rgba(251,113,133,.03))}
+  .callout b{color:#fff}
+  .kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:13.5px}
+  .kv .k{color:var(--muted)}
+  .two{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+  @media(max-width:820px){.two{grid-template-columns:1fr}}
+  .foot{padding:30px 0 50px;color:var(--dim);font-size:12.5px;line-height:1.8}
+  .pill-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .pill{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line2);background:#101b28;color:#b8cbe0}
+  .qa{display:grid;gap:10px}
+  .qa .q{background:rgba(17,27,39,.6);border:1px solid var(--line);border-radius:11px;padding:11px 14px}
+  .qa .q b{display:block;color:#fff;margin-bottom:3px}
+  .qa .q span{font-size:13.5px;color:#c2d3e4}
+  .term td:first-child{font-family:var(--mono);font-size:12.5px;color:#a7f3e8;white-space:nowrap}
+  .nowrap{white-space:nowrap}
+  .mini{font-size:12.5px;color:var(--muted)}
+  .kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#0f1a27;color:#cfe0f1}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><span class="en">Celeste Auto Run Cut desk</span><span class="cn">· 蔚蓝跑图自动剪辑台</span></div>
+    <h1>它是什么、怎么录、怎么剪 —— 一篇看懂</h1>
+    <p class="lead">给《蔚蓝 Celeste》用的「过关即切片」录制与成片工具。<b>你只管正常玩，软件按房间把死亡重试剪掉、把值得保留的检查点推进拼接起来、再按合理顺序排成成片。</b>本文不含代码说明，只讲清功能逻辑与片段选择思路。</p>
+    <div class="chips">
+      <span class="chip t">过一房 存一片</span>
+      <span class="chip">死亡重试自动剪掉</span>
+      <span class="chip">检查点拼接</span>
+      <span class="chip">智能渲染顺序</span>
+      <span class="chip">断电恢复</span>
+      <span class="chip">重录隔离 · 补录合并</span>
+      <span class="chip">保存地址可改</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#what">它解决什么</a>
+    <a href="#roles">五个角色</a>
+    <a href="#record">怎么录制</a>
+    <a href="#clips">怎么判断片段</a>
+    <a href="#order">渲染顺序</a>
+    <a href="#map">地图进度线</a>
+    <a href="#merge">重录与补录合并</a>
+    <a href="#recover">断电恢复</a>
+    <a href="#ui">界面与上手</a>
+    <a href="#faq">常见问题</a>
+    <a href="#terms">术语表</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 0 -->
+<section id="what">
+  <div class="kicker">Overview</div>
+  <h2>一句话理解</h2>
+  <div class="callout">
+    把所有房间死亡、重试、等待都删掉，只留下「<b>每个房间最终是怎么过的</b>」；<br>
+    如果死之前已经踩到了新的复活点，那段推进也不浪费 —— 留着和后面的成功段接起来。
+  </div>
+  <p class="muted">拿它和手动剪辑对比：一局 10 分钟、40 次死亡的通关录像，手动找「真正过关那次」、切死掉的尝试、再把踩点前后的两段接起来，可能要剪半小时；Celeste Auto Run Cut desk 在录制过程中就把这些决定做完了。</p>
+
+  <h3>它解决的 5 个老问题</h3>
+  <table>
+    <thead><tr><th style="width:34%">录制 / 剪辑痛点</th><th>Celeste Auto Run Cut desk 的做法</th></tr></thead>
+    <tbody>
+      <tr><td>死亡重试太多，手动挑成功画面很累</td><td>自动只取成功过关；死亡尝试不单独成片</td></tr>
+      <tr><td>踩了检查点后死了，前一段进度也白录</td><td><b>检查点拼接</b>：保留「入口 → 新检查点」 + 「重生 → 过关」，拼成一条</td></tr>
+      <tr><td>同一房间多次路过（04 → 04b → 04 → 05），分不清</td><td>每次成功通过各算一段；地图同卡显示多个段号；顺序条带去向</td></tr>
+      <tr><td>走错、回头、反复横跳混进成片，顺序很乱</td><td><b>智能顺序</b>：按探索主线与最短过渡路重排，剪掉无用往返、保留真实折返</td></tr>
+      <tr><td>打完想补草莓 / 补某个房间；断电怕白录</td><td>新录场次默认<b>未并入</b>不弄坏成品，手动合并可撤销；录制中每房即时保存 + 恢复扫描</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 1 -->
+<section id="roles">
+  <div class="kicker">Components</div>
+  <h2>五个角色，各干一件事</h2>
+  <div class="grid g5" style="margin-top:12px">
+    <div class="role">
+      <div class="rt">记录员</div>
+      <div class="rn">游戏内记录员</div>
+      <div class="rd">Celeste Auto Run Cut desk 的游戏 mod（内部名沿用 ClearCut）。只记账、不改游戏：进图/进房、开始尝试、死亡、踩到复活点、读档重置、通过房间去了哪、草莓、吃心/通关、回大厅；同时导出地图坐标与出生点。</div>
+    </div>
+    <div class="role">
+      <div class="rt">摄像机</div>
+      <div class="rn">OBS Studio</div>
+      <div class="rd">录整场原始画面，写到 <span style="font-family:var(--mono);font-size:11.5px">&lt;视频保存目录&gt;/raw/*.mkv</span>。用 mkv 是因为它对断电最宽容。</div>
+    </div>
+    <div class="role">
+      <div class="rt">后台管家</div>
+      <div class="rn">本地服务 8765</div>
+      <div class="rd">定时钟与总调度：控制 OBS 开录/停录、读账本、对齐时间、过一房触发即时切片、停录触发完整分析、恢复扫描、磁盘监控、把视频与数据给浏览器。</div>
+    </div>
+    <div class="role">
+      <div class="rt">剪辑师</div>
+      <div class="rn">剪辑引擎</div>
+      <div class="rd">按账本决定「留哪些段、拼哪几段」，用 ffmpeg 转码/拼接成 mp4。即时切片与停录后的完整分析都由它执行。</div>
+    </div>
+    <div class="role">
+      <div class="rt">导演台</div>
+      <div class="rn">浏览器控制台</div>
+      <div class="rd">你的操作界面：地图进度线、房间卡与段号、渲染顺序条（拖/删/候选）、片段预览、场次列表、设置、导出成片。</div>
+    </div>
+  </div>
+  <p class="mini" style="margin-top:10px">全部在本机 <span class="kbd">127.0.0.1</span> 上运行，不上传云端；视频与账本都存在你自己的硬盘里。</p>
+
+  <figure>
+    <svg viewBox="0 0 1040 236" role="img" aria-label="整体流程：游戏记录员记事件，后台管家调度，OBS 录像，剪辑师切片段，浏览器控制台预览与导出">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.5 L9,5 L1,8.5 z" fill="#7ea6c9"/></marker>
+        <marker id="arrT" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.5 L9,5 L1,8.5 z" fill="#49d3c1"/></marker>
+        <marker id="arrG" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.5 L9,5 L1,8.5 z" fill="#e7b54a"/></marker>
+        <marker id="arrS" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.5 L9,5 L1,8.5 z" fill="#7dd3fc"/></marker>
+      </defs>
+      <!-- boxes -->
+      <rect class="sv-box t" x="14" y="44" width="146" height="84" rx="11"/>
+      <text class="sv-title" x="87" y="70" text-anchor="middle">游戏 + 记录员</text>
+      <text class="sv-sub" x="87" y="90" text-anchor="middle">Celeste + mod</text>
+      <text class="sv-small" x="87" y="108" text-anchor="middle">记事件 · 导地图</text>
+
+      <rect class="sv-box s" x="186" y="44" width="146" height="84" rx="11"/>
+      <text class="sv-title" x="259" y="70" text-anchor="middle">事件账本</text>
+      <text class="sv-sub" x="259" y="90" text-anchor="middle">按时间逐行记录</text>
+      <text class="sv-small" x="259" y="108" text-anchor="middle">死亡/踩点/过房/草莓…</text>
+
+      <rect class="sv-box t" x="358" y="44" width="146" height="84" rx="11"/>
+      <text class="sv-title" x="431" y="70" text-anchor="middle">后台管家</text>
+      <text class="sv-sub" x="431" y="90" text-anchor="middle">本地 8765</text>
+      <text class="sv-small" x="431" y="108" text-anchor="middle">调度 · 状态 · 恢复</text>
+
+      <rect class="sv-box s" x="530" y="44" width="146" height="84" rx="11"/>
+      <text class="sv-title" x="603" y="70" text-anchor="middle">OBS 摄像机</text>
+      <text class="sv-sub" x="603" y="90" text-anchor="middle">录整场画面</text>
+      <text class="sv-small" x="603" y="108" text-anchor="middle">raw/*.mkv</text>
+
+      <rect class="sv-box g" x="702" y="44" width="146" height="84" rx="11"/>
+      <text class="sv-title" x="775" y="70" text-anchor="middle">剪辑师</text>
+      <text class="sv-sub" x="775" y="90" text-anchor="middle">ffmpeg</text>
+      <text class="sv-small" x="775" y="108" text-anchor="middle">按规则切段 / 拼接</text>
+
+      <rect class="sv-box t" x="874" y="44" width="146" height="84" rx="11"/>
+      <text class="sv-title" x="947" y="70" text-anchor="middle">浏览器控制台</text>
+      <text class="sv-sub" x="947" y="90" text-anchor="middle">地图 · 顺序条</text>
+      <text class="sv-small" x="947" y="108" text-anchor="middle">预览 · 导出</text>
+
+      <!-- arrows -->
+      <path class="sv-arrow t" d="M162,86 H184"/>
+      <path class="sv-arrow s" d="M334,86 H356"/>
+      <path class="sv-arrow t" d="M506,86 H528"/>
+      <path class="sv-arrow s" d="M678,86 H700"/>
+      <path class="sv-arrow g" d="M850,86 H872"/>
+      <text class="sv-lbl" x="173" y="78" text-anchor="middle" style="font-size:10.5px">事件</text>
+      <text class="sv-lbl" x="345" y="78" text-anchor="middle" style="font-size:10.5px">读取</text>
+      <text class="sv-lbl" x="517" y="78" text-anchor="middle" style="font-size:10.5px">控制</text>
+      <text class="sv-lbl" x="689" y="78" text-anchor="middle" style="font-size:10.5px">录像</text>
+      <text class="sv-lbl" x="861" y="78" text-anchor="middle" style="font-size:10.5px">成品</text>
+
+      <rect class="sv-box soft" x="14" y="160" width="1006" height="56" rx="10"/>
+      <text class="sv-sub" x="517" y="183" text-anchor="middle">后台贯穿全程：录制中每过一房触发「即时切片」；停录后触发「完整分析」；断电/崩溃时做恢复扫描；监控磁盘与日志。</text>
+      <text class="sv-small" x="517" y="203" text-anchor="middle">OBS 的录制输出目录必须是「视频保存目录 / raw」；默认视频保存目录 = 软件目录 / videos（设置里可改）。</text>
+    </svg>
+    <figcaption><b>图 1 · 整体流程</b>　从游戏里的事件 + OBS 的录像，到剪辑师产出片段，再到控制台排顺序、导出成片。</figcaption>
+  </figure>
+</section>
+
+<!-- 2 -->
+<section id="record">
+  <div class="kicker">Recording</div>
+  <h2>怎么录制：你只做 4 步</h2>
+  <h3><span class="num">01</span>准备（一次配置即可）</h3>
+  <ul class="clean">
+    <li><b>OBS</b>：使用（或新建）一个配置（示例名 <span class="kbd">ClearCut</span>），录像格式 <b>mkv</b>，录制输出目录必须设为 <b>视频保存目录下的 raw</b>（默认即 <span class="kbd">软件目录/videos/raw</span>）；启用 OBS 的 WebSocket 服务。</li>
+    <li><b>设置（齿轮）</b>：确认「视频保存目录」和「游戏账本目录」。
+      <ul class="clean" style="margin-top:4px">
+        <li>视频保存目录默认在<b>软件目录下 <span class="kbd">videos/</span></b>；想换位置在这里改，保存立即生效。</li>
+        <li>游戏账本目录默认自动探测 Steam 里的 Celeste 安装位置（<span class="kbd">…/Celeste/ClearCut</span>），探测不到可手动填。第一次用建议先开一次游戏让它生成目录。</li>
+      </ul>
+    </li>
+    <li>OBS 场景里放好游戏采集画面；录制中禁止修改保存位置。</li>
+  </ul>
+
+  <h3><span class="num">02</span>操作流程</h3>
+  <ol class="steps">
+    <li>双击 <b>启动控制台.bat</b>（会自动查找并拉起 OBS，打开浏览器 <span class="kbd">http://127.0.0.1:8765/</span>）。</li>
+    <li>点右上「<b>开始录制</b>」→ 状态变为<b>录制中</b>（同时检查磁盘剩余，不足 4 GiB 会拒绝开录）。</li>
+    <li>回到游戏，<b>正常玩</b>：进图、可以死、可以重试、可以拿草莓、可以读档。</li>
+    <li>打完回到大厅（自动停录），或手动点「停止录制」。等「分析中…」结束。</li>
+    <li>在控制台看片段、拖顺序条；点「<b>生成成片</b>」导出 <span class="kbd">film.mp4</span>。</li>
+  </ol>
+
+  <h3><span class="num">03</span>录制过程中，软件在背后做什么</h3>
+  <table>
+    <thead><tr><th style="width:20%">阶段</th><th style="width:36%">你会看到</th><th>软件在背后做的</th></tr></thead>
+    <tbody>
+      <tr><td><b>开始录制</b></td><td>状态变录制中、计时开始</td><td>磁盘检查；通知 OBS 开录；创建场次目录；记下开始时间、录像路径；把地图坐标复制进场次。</td></tr>
+      <tr><td><b>过了一个房间</b></td><td>约 1~2 秒后 <span class="kbd">clips/</span> 多出该房片段；地图进度线变长；底部顺序条多一格。</td><td>记录员实时记事件；每当「通过房间（含跨房传送离开）」或「吃心/通关」事件到达，后台用「已发生的事件」算出该房最终片段并让剪辑师切出 mp4，顺带更新剪辑表。停电也不怕这一房白打。</td></tr>
+      <tr><td><b>死亡 / 踩检查点</b></td><td>线延伸到检查点；死亡不新增片段、线不回退。</td><td>死亡与等待只写进账本；只有踩到「新」检查点才会记进进度。片段规则见下一节。</td></tr>
+      <tr><td><b>金草莓死亡 / 重开区域</b></td><td>不停录、不换场次；进度只重置当前房当前到访。</td><td>发 <span class="kbd">progress_reset</span>（reason=<span class="kbd">golden</span>/<span class="kbd">restart</span>），不产生 <span class="kbd">map_exit</span>；已完成的房间片段保留。</td></tr>
+      <tr><td><b>停止录制 / 回大厅</b></td><td>场次行短暂显示「分析中…」</td><td>收尾 OBS 录像成 <span class="kbd">master.mkv</span>；从账本整理完整事件；自动执行一次<b>完整分析</b>，把全部房间与拼接校准成最终版。</td></tr>
+      <tr><td><b>分析结束</b></td><td>正常：房间/片段出现；失败：显示「分析失败：原因」+「重试分析」。</td><td>成功：刷新地图、顺序条；失败：记录原因，自动重试 1 次，还不行就留给你手动点重试，不会静默丢结果。</td></tr>
+      <tr><td><b>导出成片</b></td><td>进度条走完，得到 <span class="kbd">film.mp4</span></td><td>按<b>当前渲染顺序</b>拼接所有入顺序片段（含拼接段；可选淡入淡出、相邻片段间保留少量缓冲等选项）。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout am"><b>录制中的自动保护：</b>Celeste 意外退出约 2 秒后自动停录保场；OBS 断开则记录错误并停录；磁盘每 5 秒检查一次，低于 2 GiB 会自动停录并在备注写明原因（先保住已经录好的内容）。金草莓死亡重开与暂停菜单「重开区域」<b>不算离开地图</b>，不会停录或新开场次。</div>
+</section>
+
+<!-- 3 -->
+<section id="clips">
+  <div class="kicker">Core Logic</div>
+  <h2>怎么判断片段（最重要的一节）</h2>
+
+  <h3><span class="num">01</span>先分清三个词</h3>
+  <div class="grid g3">
+    <div class="card sk" style="margin:0"><h4>场次</h4><p class="small muted" style="margin:0">一次「开始录制 → 停止录制」的录像。对应硬盘上的一个场次文件夹。</p></div>
+    <div class="card tl" style="margin:0"><h4>到访（一次通过）</h4><p class="small muted" style="margin:0">成功通过某个房间一次。同一房间可以被到访多次（04 → 04b → 04 → 05，04 就被到访了两次）。</p></div>
+    <div class="card am" style="margin:0"><h4>尝试</h4><p class="small muted" style="margin:0">进房或从复活点重生后的一段过程；结束于：成功通过房间（含跨房传送离开）/ 死亡 / 读档或重开（含暂停菜单重开区域、金草莓死亡重开）/ 离开地图 / warp / 吃心通关。</p></div>
+  </div>
+
+  <h3><span class="num">02</span>成片的基本单位</h3>
+  <p><b>每「一次成功通过某个房间」，最终只产出 1 条干净片段。</b>不是录了多少就留多少，也不是一房只有一条（重复到访会各出一条）。成功通过含：碰边切房、<b>跨房传送离开</b>（<span class="kbd">room_teleport</span>，按源房成功通过处理，<span class="kbd">exit</span>=目标房）与吃心通关；<span class="kbd">warp</span>（零方向切房）仍不算过关，真实传送已由 <span class="kbd">room_teleport</span> 覆盖，正常地图几乎不出现。</p>
+
+  <h3><span class="num">03</span>四条核心规则</h3>
+  <div class="card tl">
+    <h4>规则 1 · 成功才成片</h4>
+    <p class="small muted" style="margin:4px 0 0">一次尝试只有「成功通过这个房间」（含跨房传送离开 / 吃心通关）才形成最终片段的结尾；死亡的尝试不会单独成一个片段。</p>
+  </div>
+  <div class="card tl">
+    <h4>规则 2 · 成功段取「最后成功的那一次」</h4>
+    <p class="small muted" style="margin:4px 0 0">片段画面 = 从这次尝试的起点（进房，或最后一次重生）→ 成功过关并切换到下一个房间。这段里面不会再夹着别的死亡。</p>
+  </div>
+  <div class="card am">
+    <h4>规则 3 · 检查点拼接（最重要的例外）</h4>
+    <p class="small muted" style="margin:4px 0 0">
+      如果某次尝试在死之前<b style="color:#fff">踩到了本房一个新的复活点（检查点）</b>，这段推进不能浪费：
+    </p>
+    <ul class="clean" style="margin-top:6px">
+      <li>保留「<b>本次起点 → 踩到新检查点</b>（再多留约 0.25 秒缓冲）」作为<b>前半段</b>；</li>
+      <li>之后从该检查点重生、最终成功过关的尝试，取「<b>重生 → 过关</b>」作为<b>最后一段</b>；</li>
+      <li>两段硬切拼成一条 mp4 —— 这就是顺序条里的「<span class="tag a">拼接 ×2</span>」。</li>
+      <li><b>拼接段数 = 1 + 踩到过新检查点的失败尝试数</b>（按「尝试」计）：一次尝试内即使连续踩到多个新检查点，也只算<b>一段</b>推进，截到<b>最后一个</b>新检查点时刻（+0.25 秒），再接最后成功段（仍为拼接 ×2）。</li>
+      <li><b>同一个检查点在一次到访内只算第一次到达</b>；之后在同一检查点反复死、反复重生，全部剪掉。</li>
+      <li>如果死前<b>没踩到任何新检查点</b>：这次尝试对进度没有推进，<b>整段丢弃</b>。</li>
+      <li>注：<span class="kbd">cutlist.json</span> 的 <span class="kbd">checkpoint_count</span> 是本次到访 <span class="kbd">route</span> 里到达过的检查点节点数（可能含成功尝试内到达的点），<b>不等于</b>拼接段数；顺序条「拼接 ×N」用实际 <span class="kbd">pieces</span> 段数。</li>
+    </ul>
+  </div>
+  <div class="card rs">
+    <h4>规则 4 · 读档 / 重开区域会重置当前房进度</h4>
+    <p class="small muted" style="margin:4px 0 0">SL 读档、暂停菜单「重开区域」或金草莓死亡重开时，<b>只清当前房（事件 room）当前到访窗口内</b>已保留的推进段、route 与检查点记录（读档不算「新检查点」）；其他已完成到访的房间与已完成片段<b>不受影响</b>。重开区域/金草莓重开后重新游玩的房间按<b>新到访</b>处理。</p>
+  </div>
+
+  <h3><span class="num">04</span>判定流程</h3>
+  <figure>
+    <svg viewBox="0 0 1040 590" role="img" aria-label="单房间尝试判定流程：成功通过（含传送离开/吃心）产出成功段；死亡时若踩到新检查点则保留一段推进，否则丢弃；SL 读档或重开只重置当前房当前到访；重生后回到开始">
+      <defs>
+        <marker id="a2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.5 L9,5 L1,8.5 z" fill="#7ea6c9"/></marker>
+        <marker id="a2t" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.5 L9,5 L1,8.5 z" fill="#49d3c1"/></marker>
+        <marker id="a2g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.5 L9,5 L1,8.5 z" fill="#e7b54a"/></marker>
+        <marker id="a2r" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.5 L9,5 L1,8.5 z" fill="#f08ca0"/></marker>
+      </defs>
+
+      <!-- START -->
+      <rect class="sv-box s" x="385" y="14" width="280" height="44" rx="11"/>
+      <text class="sv-title" x="525" y="42" text-anchor="middle">进房 / 重生：开始一次尝试</text>
+
+      <!-- Q1 -->
+      <rect class="sv-box g" x="385" y="88" width="280" height="52" rx="11"/>
+      <text class="sv-title" x="525" y="120" text-anchor="middle">这次尝试怎么结束？</text>
+
+      <!-- paths from Q1 -->
+      <path class="sv-arrow t" d="M385,114 H155 V214"/>
+      <text class="sv-lbl" x="262" y="106" text-anchor="middle">成功通过/传送/吃心</text>
+      <path class="sv-arrow g" d="M525,140 V214"/>
+      <text class="sv-lbl" x="536" y="184">死亡</text>
+      <path class="sv-arrow r" d="M665,114 H875 V214"/>
+      <text class="sv-lbl" x="760" y="106" text-anchor="middle">读档 / 重开</text>
+
+      <!-- SUCCESS -->
+      <rect class="sv-box t" x="20" y="222" width="270" height="62" rx="11"/>
+      <text class="sv-title" x="155" y="247" text-anchor="middle">成功过关 · 成功段</text>
+      <text class="sv-sub" x="155" y="268" text-anchor="middle">本次起点 → 过关（不夹死亡）</text>
+
+      <!-- Q2 -->
+      <rect class="sv-box g" x="385" y="222" width="280" height="54" rx="11"/>
+      <text class="sv-title" x="525" y="246" text-anchor="middle">死前踩到过新的检查点？</text>
+      <text class="sv-small" x="525" y="265" text-anchor="middle">本房此前没踩过的复活点</text>
+
+      <!-- RESET -->
+      <rect class="sv-box r" x="740" y="222" width="280" height="62" rx="11"/>
+      <text class="sv-title" x="880" y="247" text-anchor="middle">当前房当前到访进度重置</text>
+      <text class="sv-sub" x="880" y="268" text-anchor="middle">只清本房本次到访的保留段与检查点</text>
+
+      <!-- SUCCESS -> FINAL -->
+      <path class="sv-arrow t" d="M155,284 V344"/>
+      <!-- Q2 paths -->
+      <path class="sv-arrow t" d="M480,276 V342"/>
+      <text class="sv-lbl" x="491" y="314">是</text>
+      <path class="sv-arrow r" d="M665,250 H800 V343"/>
+      <text class="sv-lbl" x="690" y="242">否</text>
+
+      <!-- FINAL -->
+      <rect class="sv-box t" x="20" y="352" width="270" height="74" rx="11"/>
+      <text class="sv-title" x="155" y="378" text-anchor="middle">输出 1 条 mp4 片段</text>
+      <text class="sv-sub" x="155" y="398" text-anchor="middle">已保留推进段 + 成功段</text>
+      <text class="sv-small" x="155" y="415" text-anchor="middle">拼接 ×(1+踩点失败尝试数)</text>
+
+      <!-- KEEP -->
+      <rect class="sv-box t" x="330" y="350" width="300" height="72" rx="11"/>
+      <text class="sv-title" x="480" y="374" text-anchor="middle">保留推进段</text>
+      <text class="sv-sub" x="480" y="394" text-anchor="middle">本次起点 → 新检查点（+0.25 秒）</text>
+      <text class="sv-small" x="480" y="411" text-anchor="middle">等待/死亡过程从 0:10 之后剪掉</text>
+
+      <!-- DROP -->
+      <rect class="sv-box r" x="700" y="350" width="255" height="58" rx="11"/>
+      <text class="sv-title" x="827" y="375" text-anchor="middle">丢弃本次尝试</text>
+      <text class="sv-sub" x="827" y="394" text-anchor="middle">没有任何片段被保存</text>
+
+      <!-- loop bar -->
+      <rect class="sv-box soft" x="120" y="504" width="700" height="44" rx="11" style="stroke-dasharray:5 4"/>
+      <text class="sv-sub" x="470" y="531" text-anchor="middle">↻ 重生 / 重新开始 → 回到顶部「开始一次尝试」</text>
+
+      <!-- arrows to loop bar -->
+      <path class="sv-arrow t" d="M480,422 V500"/>
+      <path class="sv-arrow r" d="M827,408 V500"/>
+      <path class="sv-arrow r" d="M1018,253 H1029 V526 H826" />
+      <path class="sv-loop" d="M120,526 H14 V36 H381"/>
+
+      <text class="sv-small" x="20" y="576" text-anchor="start">提示：同一检查点反复死亡不再新增保留段；一次尝试内连续踩多个新检查点也只留 1 段推进；读档/重开只清当前房当前到访进度。</text>
+    </svg>
+    <figcaption><b>图 2 · 单房间的片段判定流程</b>　每次尝试走到终点后按此判断；成功段与保留的推进段一起合成最终片段。</figcaption>
+  </figure>
+
+  <h3><span class="num">05</span>实例：04 房的两个复活点</h3>
+  <p class="small muted">假设 04 房「入口下方」和「左下」各有一个复活点。玩家进门从下方出生，走到左下踩到检查点，继续走时走错死了一次，重生后成功过关进入 04b。</p>
+  <figure>
+    <div class="tl">
+      <div class="tl-in">
+        <div class="tl-row">
+          <div class="tl-lab">尝试 1</div>
+          <div class="tl-bar">
+            <div class="seg keep" style="flex:10">进房 → 踩到左下新检查点 <b>0:00–0:10</b></div>
+            <div class="seg dead" style="flex:15">继续走 · 走错死掉 <b>0:10–0:25</b></div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-lab">尝试 2</div>
+          <div class="tl-bar">
+            <div class="seg keep" style="flex:54">从左下检查点重生 → 一路成功过关进 04b <b>0:26–1:20</b></div>
+          </div>
+        </div>
+        <div class="tl-row" style="margin-top:14px">
+          <div class="tl-lab" style="color:#99f6e8">输出片段</div>
+          <div class="tl-bar">
+            <div class="seg piece" style="flex:10.25">前半段 <b>0:00–0:10.25</b></div>
+            <div class="seg piece2" style="flex:54">后半段 <b>0:26–1:20</b></div>
+          </div>
+        </div>
+        <div class="tl-cap">结果：<b>拼接 ×2 · 约 64 秒</b>　（剪掉 15 秒走错死亡、各次等待；没踩到检查点就死的那次会整段丢弃）</div>
+      </div>
+    </div>
+    <figcaption><b>图 3 · 04 房两个复活点的时间线示意</b>　彩色部分进片段；斜纹红色部分被剪掉。</figcaption>
+  </figure>
+
+  <h3><span class="num">06</span>各种情况一览</h3>
+  <table>
+    <thead><tr><th style="width:36%">情况</th><th style="width:34%">成片里怎么处理</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>正常一次通过</td><td>1 条完整片段</td><td>起点（进房/重生）→ 过关</td></tr>
+      <tr><td>死亡，且没踩到新检查点</td><td>完全剪掉</td><td>没有推进进度</td></tr>
+      <tr><td>死亡，但本次踩到了新检查点</td><td>保留「起点 → 检查点」作为前半段</td><td>之后成功段接上，标「拼接 ×2」</td></tr>
+      <tr><td>同一检查点反复死亡</td><td>只保留第一次到达它的那段</td><td>后面等待/重试全剪</td></tr>
+      <tr><td>连续踩多个新检查点（同一尝试内）</td><td>只留 1 段推进，截到最后一个新检查点（+0.25s）再接成功段</td><td>仍为「拼接 ×2」；×N 按失败尝试数累加</td></tr>
+      <tr><td>跨房传送 / 传送侧房</td><td>传送离开算源房一次成功通过，出片段（<span class="kbd">exit</span>=目标房）</td><td>侧房各自出片段；<span class="kbd">Haste</span> 传送前整段从进房起保留</td></tr>
+      <tr><td>SL 读档（同房）</td><td>只清当前房当前到访进度，重置后重新算</td><td>读档不算新检查点；其他房间片段保留</td></tr>
+      <tr><td>SL 读档跨房（同图 TP）</td><td>以实际房间为落点；重置当前房进度并补 <span class="kbd">room_enter(kind="restore")</span></td><td>之后检查点照常记录</td></tr>
+      <tr><td>暂停菜单「重开区域」</td><td>同一场次继续录；<span class="kbd">progress_reset(reason="restart")</span></td><td>不产生 <span class="kbd">map_exit</span>，不停录/不新开场次</td></tr>
+      <tr><td>金草莓死亡重开</td><td>同一场次继续录；<span class="kbd">progress_reset(reason="golden")</span></td><td>不停录/不新开场次；GBRP 非吸附点 <span class="kbd">idx=-1</span> 按坐标记录</td></tr>
+      <tr><td><span class="kbd">warp</span>（零方向切房）</td><td>旧尝试放弃，不算过关</td><td>真实传送已是 <span class="kbd">room_teleport</span>，正常地图几乎不出现</td></tr>
+      <tr><td>拿到草莓后死掉</td><td>一条「草莓·失败」附加片段，<b>不进正片</b></td><td>提示你值得补录重拿</td></tr>
+      <tr><td>通过房间的片段内拿到草莓</td><td>片段带<span class="tag r">草莓</span>标记</td><td>合并进项目时房间标记草莓</td></tr>
+      <tr><td>最后一房 / 吃心通关</td><td>片段带<span class="tag r">吃心</span>标记收尾</td><td>没有下一房出口</td></tr>
+      <tr><td>重复经过同一房间</td><td>每次成功通过各 1 条</td><td>地图同卡显示多个段号（如 04 有两段）</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="num">07</span>即时片段 与 最终片段</h3>
+  <div class="two">
+    <div>
+      <ul class="clean">
+        <li><b>即时片段</b>：录制中每过一房约 1~2 秒后，先按同样的规则切一版存进 <span class="kbd">clips/</span>，并同步更新剪辑表 <span class="kbd">cutlist.json</span>。意义：<b>断电/崩溃也能保住已过房间的成品</b>。</li>
+        <li><b>最终片段</b>：停录后完整分析会重新算全部房间、全部事件，重新切/校准 <span class="kbd">clips/</span> 与 <span class="kbd">cutlist.json</span>。即时切片的末尾时长可能按「最后事件 +1s」估算，停录后完整分析会重切校准，最终时长/拼接边界以完整分析为准。</li>
+        <li><b>原始画面</b> <span class="kbd">master.mkv</span> 始终保留，随时可重切。</li>
+        <li>片段是转码后的 mp4（浏览器直接预览），不是对 mkv 的粗暴截取。切一条通常几秒到十几秒（长录像/拼接更久）；连续快速过房会排队，不影响结果。</li>
+      </ul>
+    </div>
+    <div class="card" style="margin:0">
+      <div class="kv">
+        <div class="k">场次目录里</div><div>原始录像 <span class="kbd">master.mkv</span></div>
+        <div class="k">事件</div><div><span class="kbd">events.jsonl</span>（游戏内事件账本）</div>
+        <div class="k">地图</div><div><span class="kbd">map.json</span>（房间坐标/出生点）</div>
+        <div class="k">剪辑表</div><div><span class="kbd">cutlist.json</span>（片段/顺序/拼接）</div>
+        <div class="k">片段文件</div><div><span class="kbd">clips/*.mp4</span></div>
+        <div class="k">成片</div><div><span class="kbd">film.mp4</span>（导出后）</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="order">
+  <div class="kicker">Render Order</div>
+  <h2>渲染顺序：成片里第几段</h2>
+
+  <h3><span class="num">01</span>为什么不能直接按时间排</h3>
+  <p class="small muted">玩家会死、会走回头路、会从别的房间绕回来。只按通过时间排，会把用于重试的往返也塞进成片，顺序也不符合「一张图是怎么探索出来」的直觉。</p>
+
+  <h3><span class="num">02</span>默认：智能顺序（三句话）</h3>
+  <ol class="steps">
+    <li><b>发现主线</b>：按「第一次到达每个新房间」的先后确定探索顺序。</li>
+    <li><b>最短过渡路</b>：在已经知道的「房间 → 出口房间」通行关系图上，从当前位置走最短路径去下一间新房间（必要的路过会保留）。</li>
+    <li><b>剪伪往返、留真折返</b>：为了重试失败而在两个已去过的房间之间来回会剪掉；游戏本身必须的折返保留（例如 04 → 04b → 04 → 05，04b 是单出口必经房，04 两次出口不同，必须保留）。每个位置优先选「出口对得上下一站、且时间不早于上一段」的较早片段；没被选中的不删除，留在候选里。</li>
+  </ol>
+  <p class="mini">旧录像缺少「从哪进 / 从哪出」信息时，回退为按时间顺序。跨房传送（<span class="kbd">room_teleport</span>）的 from→to 也计入入口/出口通行边，传送侧房会保留在顺序中，不会被当作乱序删掉。</p>
+
+  <figure>
+    <div class="od">
+      <div class="od-row">
+        <div class="od-lab">原始 14 段</div>
+        <div class="seq">
+          <span class="tok">A</span><span class="arr">→</span><span class="tok">B</span><span class="arr">→</span><span class="tok">C</span><span class="arr">→</span>
+          <span class="tok x">B</span><span class="arr">→</span><span class="tok x">C</span><span class="arr">→</span>
+          <span class="tok x">B</span><span class="arr">→</span><span class="tok x">C</span><span class="arr">→</span>
+          <span class="tok">B</span><span class="arr">→</span><span class="tok">D</span><span class="arr">→</span><span class="tok">E</span><span class="arr">→</span><span class="tok">F</span><span class="arr">→</span><span class="tok">G</span><span class="arr">→</span><span class="tok">H</span><span class="arr">→</span><span class="tok">I</span>
+        </div>
+      </div>
+      <div class="od-row">
+        <div class="od-lab" style="color:#99f6e8">智能顺序 10 段</div>
+        <div class="seq">
+          <span class="tok t">A</span><span class="arr">→</span><span class="tok t">B</span><span class="arr">→</span><span class="tok t">C</span><span class="arr">→</span>
+          <span class="tok t">B</span><span class="arr">→</span><span class="tok t">D</span><span class="arr">→</span><span class="tok t">E</span><span class="arr">→</span><span class="tok t">F</span><span class="arr">→</span><span class="tok t">G</span><span class="arr">→</span><span class="tok t">H</span><span class="arr">→</span><span class="tok t">I</span>
+        </div>
+      </div>
+      <div class="od-row">
+        <div class="od-lab">真实折返保留</div>
+        <div class="seq">
+          <span class="tok s">04</span><span class="arr">→</span><span class="tok a">04b ↺</span><span class="arr">→</span><span class="tok s">04</span><span class="arr">→</span><span class="tok s">05</span>
+          <span class="note" style="margin-left:8px">04b 是单出口必经房；04 的两次出口不同（→04b / →05），两段都保留</span>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>图 4 · 智能顺序示意</b>　被划掉的 B↔C 往返是重试造成的多余循环；保留下来的 B→C→B 是去 D 的必经过渡（示例抽象自真实关卡：原 14 段整理为 10 段）。</figcaption>
+  </figure>
+
+  <h3><span class="num">03</span>自定义顺序</h3>
+  <div class="grid g2">
+    <div class="card" style="margin:0">
+      <h4>能做什么</h4>
+      <ul class="clean" style="margin-top:4px">
+        <li><b>左右拖动</b>顺序条格子换位置；</li>
+        <li>点格子右上 <b>×</b> 把它移出顺序（片段文件不删，回到候选）；</li>
+        <li>在右侧「片段列表」把<b>候选拖入</b>任意缝隙，或点候选的 <b>＋</b> 追加末尾；</li>
+        <li>改过之后头部显示「<b>自定义顺序</b>」，可点「<b>重置为智能顺序</b>」恢复；</li>
+        <li>自定义顺序持久保存；<b>自定义时严格按列表出片</b>，之后新录/合并的片段不会自动追加（需拖入）。</li>
+      </ul>
+    </div>
+    <div class="card" style="margin:0">
+      <h4>顺序条格子里有什么</h4>
+      <div class="pill-row">
+        <span class="tag">段号 1..N</span><span class="tag">通关</span><span class="tag a">路过</span><span class="tag a">折返 ↺</span><span class="tag r">草莓</span><span class="tag r">吃心</span><span class="tag v">拼接 ×2</span>
+      </div>
+      <ul class="clean" style="margin-top:4px">
+        <li><b>段号</b> = 成片第几段（1 开始），不是固定房间号；同一房可占多格。</li>
+        <li><b>去向</b>：`→ 下一房`；吃心是收尾。</li>
+        <li><b>时长</b>：拼接片段取各拼接段之和，不含被剪掉的死亡间隔。</li>
+        <li><b>拼接子段</b>：展开显示「入口 → 检查点｜重生 → 过关」。</li>
+        <li>点击格子/片段预览播放；悬停/选中与地图联动。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="map">
+  <div class="kicker">Map &amp; Progress</div>
+  <h2>地图进度线</h2>
+  <ul class="clean">
+    <li><b>只显示与成片有关的房间</b>：未到达、走错/失败过的房间不显示（画面干净，只留会出现在成片里的房间）。</li>
+    <li><b>真实坐标</b>：按游戏内房间位置排布；房间卡片大小/位置反映真实地图。可缩放/平移/适配/重置布局，拖动卡片会记住位置。</li>
+    <li><b>一条连续进度线</b>：贯穿每次到访：<b>进入点</b>（小点）→ <b>踩到的检查点</b>（琥珀节点）→ <b>离开点</b>，跨房间连成一条线；同一房间多次到访做轻微错线（避免完全重合）。</li>
+    <li><b>未踩到的出生点</b>：很淡的空心小点（来自地图数据），可看出这房还有哪些复活点没踩。</li>
+    <li><b>段号徽章</b>：每张房间卡左上角显示该房在成片里的所有段号（如 04 显示 <span class="tag">4</span> <span class="tag a">6</span>）；首次到访青绿、再次到访琥珀。</li>
+    <li>吃心终点有标记；悬停/选中卡片与顺序条对应格互相高亮。</li>
+  </ul>
+</section>
+
+<!-- 6 -->
+<section id="merge">
+  <div class="kicker">Re-record &amp; Merge</div>
+  <h2>重录、补录与合并</h2>
+
+  <h3><span class="num">01</span>重新进一张已录完的图，会怎样？</h3>
+  <div class="grid g2">
+    <div class="card sk" style="margin:0">
+      <h4>还没完整通关时</h4>
+      <p class="small muted" style="margin:4px 0 0">一张图还没出现完整通关：多个场次自动累积并入同一项目（适合分次录、读档继续）。</p>
+    </div>
+    <div class="card am" style="margin:0">
+      <h4>已经完整通关后</h4>
+      <p class="small muted" style="margin:4px 0 0"><b>基准 = 第一次完整通关（吃心/通关）的场次及之前的场次</b>。之后开始的新场次默认<b>「未并入」（隔离）</b>：不影响现有地图、顺序、片段 —— 进去测试、乱录都不会污染成品。想用这次补录，点「合并到项目」。已合并可「撤销合并」。录制中禁止合并/撤销。</p>
+    </div>
+  </div>
+  <p class="mini">注意：金草莓死亡重开与暂停菜单「重开区域」<b>不会新开场次</b>（同一场次内发 <span class="kbd">progress_reset</span> 继续录）；只有重新进图/重新开始录制才产生新场次。</p>
+
+  <h3><span class="num">02</span>合并规则（保留原顺序）</h3>
+  <ol class="steps">
+    <li><b>按房间定位槽位</b>：优先按<b>出口相同</b>配对（04 有两次：补录出口 05 的 04 只替换原来出口 05 那一格，出口 04b 那格不动）；出口分不清看入口；再配唯一/最后一格。</li>
+    <li><b>位置不变</b>：替换后的新片段坐在原槽位上，整条渲染顺序不变。</li>
+    <li><b>旧片段保留为候选</b>：被换下的旧片段不删除，可在候选列表拖回。</li>
+    <li><b>新房间</b>：补录里出现原项目没有的房间时，插在它入口房的那一格之后；找不到入口就追加末尾。</li>
+    <li><b>自定义顺序</b>：不改你的自定义顺序文件；同位置的旧片段自动指向新片段；撤销后还原。</li>
+    <li><b>数据同步</b>：房间尝试/死亡/草莓等统计同步；草莓取并集（补录拿到的草莓会显示）；可随时<b>撤销合并</b>恢复。</li>
+  </ol>
+
+  <figure>
+    <svg viewBox="0 0 1000 440" role="img" aria-label="补录合并决策：新场次录完后，若没有完整通关基准则自动并入；有基准则默认未并入隔离，手动合并后按规则叠加并可撤销">
+      <defs>
+        <marker id="a3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.5 L9,5 L1,8.5 z" fill="#7ea6c9"/></marker>
+        <marker id="a3t" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.5 L9,5 L1,8.5 z" fill="#49d3c1"/></marker>
+        <marker id="a3g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.5 L9,5 L1,8.5 z" fill="#e7b54a"/></marker>
+      </defs>
+
+      <rect class="sv-box s" x="360" y="14" width="280" height="44" rx="11"/>
+      <text class="sv-title" x="500" y="42" text-anchor="middle">新场次录完 / 停录</text>
+
+      <path class="sv-arrow s" d="M500,58 V84"/>
+      <rect class="sv-box g" x="330" y="88" width="340" height="54" rx="11"/>
+      <text class="sv-title" x="500" y="112" text-anchor="middle">这张图已有完整通关的基准场次？</text>
+      <text class="sv-small" x="500" y="131" text-anchor="middle">（第一次吃心/通关的那一场及之前）</text>
+
+      <!-- no branch left -->
+      <path class="sv-arrow t" d="M330,115 H190 V186"/>
+      <text class="sv-lbl" x="250" y="107" text-anchor="middle">还没有</text>
+      <rect class="sv-box t" x="30" y="194" width="320" height="62" rx="11"/>
+      <text class="sv-title" x="190" y="220" text-anchor="middle">自动并入，作为项目累积</text>
+      <text class="sv-sub" x="190" y="240" text-anchor="middle">适合分次录 / 读档继续同一张图</text>
+
+      <!-- yes branch down -->
+      <path class="sv-arrow g" d="M500,142 V168"/>
+      <text class="sv-lbl" x="512" y="160">已有</text>
+      <rect class="sv-box" x="330" y="172" width="340" height="62" rx="11"/>
+      <text class="sv-title" x="500" y="198" text-anchor="middle">默认「未并入」（隔离）</text>
+      <text class="sv-sub" x="500" y="218" text-anchor="middle">旧项目的地图 / 顺序 / 片段保持完全不变</text>
+
+      <path class="sv-arrow" d="M500,234 V266"/>
+      <rect class="sv-box g" x="350" y="272" width="300" height="52" rx="11"/>
+      <text class="sv-title" x="500" y="304" text-anchor="middle">手动点「合并到项目」？</text>
+
+      <!-- no branch down-left stays isolated -->
+      <path class="sv-arrow" d="M430,324 V366 H330"/>
+      <text class="sv-lbl" x="440" y="352">不点</text>
+      <rect class="sv-box soft" x="30" y="340" width="296" height="64" rx="11"/>
+      <text class="sv-title" x="178" y="365" text-anchor="middle">保持未并入</text>
+      <text class="sv-sub" x="178" y="385" text-anchor="middle">随时可以再来合并</text>
+
+      <!-- yes branch right -->
+      <path class="sv-arrow t" d="M650,298 H760 V344"/>
+      <text class="sv-lbl" x="724" y="288" text-anchor="start">点合并并确认</text>
+      <rect class="sv-box t" x="700" y="350" width="286" height="74" rx="11"/>
+      <text class="sv-title" x="843" y="374" text-anchor="middle">叠加进当前项目（保留顺序）</text>
+      <text class="sv-sub" x="843" y="394" text-anchor="middle">出口→入口配对替换原槽位 · 新房间插入</text>
+      <text class="sv-sub" x="843" y="412" text-anchor="middle">旧片段留候选 · 可「撤销合并」还原</text>
+
+    </svg>
+    <figcaption><b>图 5 · 重录隔离与手动合并</b>　默认隔离防误伤；合并按房间叠加、保留原顺序、可撤销。</figcaption>
+  </figure>
+
+  <h3><span class="num">03</span>补草莓例子</h3>
+  <ol class="steps">
+    <li>旧图已完整通关，某房缺草莓；在游戏里读档到该房，重新拿草莓并<b>成功通过该房</b>，回大厅停录。</li>
+    <li>新场次显示「<span class="tag m">未并入</span>」——此时旧项目完全没变。</li>
+    <li>点「合并到项目」→ 确认 → 同一位置片段换成带草莓标记的新片段，房间标记草莓；旧片段仍在候选。</li>
+    <li>如果拿草莓后死掉：会出现一条不进正片的「草莓·失败」附加片段提醒你；重录一次再合并即可。不满意就点「撤销合并」。</li>
+  </ol>
+</section>
+
+<!-- 7 -->
+<section id="recover">
+  <div class="kicker">Crash &amp; Recovery</div>
+  <h2>断电、崩溃与恢复</h2>
+
+  <h3><span class="num">01</span>录制中一直在做的保护</h3>
+  <div class="grid g3">
+    <div class="card tl" style="margin:0"><h4>进度不只在内存</h4><p class="small muted" style="margin:4px 0 0">账本事件逐行实时落盘；每过一房即时片段已存盘；开录就写场次信息、复制地图坐标。</p></div>
+    <div class="card tl" style="margin:0"><h4>不怕写一半</h4><p class="small muted" style="margin:4px 0 0">关键 JSON 一律「写临时文件再替换」，断电不留半截。账本坏行也会跳过并记警告，不拖垮整场分析。</p></div>
+    <div class="card tl" style="margin:0"><h4>磁盘有闸门</h4><p class="small muted" style="margin:4px 0 0">开录要求剩余 ≥4 GiB；录制中每 5 秒检查，低于 2 GiB 自动停录并备注原因，先保住已录内容。</p></div>
+    <div class="card sk" style="margin:0"><h4>失败可见可重试</h4><p class="small muted" style="margin:4px 0 0">场次行显示「分析中… / 分析失败：原因 + 重试分析 / 未分析 + 分析」；自动重试 1 次；不再有写死的短超时。</p></div>
+    <div class="card sk" style="margin:0"><h4>日志</h4><p class="small muted" style="margin:4px 0 0">开录/停录/切片耗时/失败/恢复/磁盘等写入 <span class="kbd">&lt;视频保存目录&gt;/_logs/backend.log</span>。</p></div>
+    <div class="card sk" style="margin:0"><h4>多开页面无害</h4><p class="small muted" style="margin:4px 0 0">多个浏览器标签共用同一个后台状态机、实时同步；录制中修改类操作全禁用。</p></div>
+  </div>
+
+  <h3><span class="num">02</span>断电那一刻，哪些东西还在硬盘上？</h3>
+  <table>
+    <thead><tr><th style="width:26%">数据</th><th>位置 / 状态</th></tr></thead>
+    <tbody>
+      <tr><td>整场原始录像</td><td>OBS 正在写的 <span class="kbd">视频保存目录/raw/*.mkv</span>（mkv 最抗断电；正常停录后才移动成 <span class="kbd">master.mkv</span>）</td></tr>
+      <tr><td>已过房间的片段</td><td>场次目录 <span class="kbd">clips/*.mp4</span> 与 <span class="kbd">cutlist.json</span>（即时保存的）</td></tr>
+      <tr><td>游戏事件账本</td><td>游戏目录 <span class="kbd">Celeste/ClearCut/events/</span>（逐行落盘，最多丢正在写的半行）</td></tr>
+      <tr><td>地图坐标</td><td>游戏目录 <span class="kbd">Celeste/ClearCut/maps/</span>，以及场次里开录即复制的 <span class="kbd">map.json</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="num">03</span>重启后怎么恢复</h3>
+  <figure>
+    <svg viewBox="0 0 1000 620" role="img" aria-label="断电恢复流程：扫描中断场次与孤立 raw，尝试重封装修复；成功则自动分析；失败则看有没有即时片段，有则保留，没有则标记中断无录像">
+      <defs>
+        <marker id="a4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.5 L9,5 L1,8.5 z" fill="#7ea6c9"/></marker>
+        <marker id="a4t" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.5 L9,5 L1,8.5 z" fill="#49d3c1"/></marker>
+        <marker id="a4g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.5 L9,5 L1,8.5 z" fill="#e7b54a"/></marker>
+        <marker id="a4r" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.5 L9,5 L1,8.5 z" fill="#f08ca0"/></marker>
+        <marker id="a4s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1.5 L9,5 L1,8.5 z" fill="#7dd3fc"/></marker>
+      </defs>
+
+      <rect class="sv-box s" x="300" y="12" width="400" height="44" rx="11"/>
+      <text class="sv-title" x="500" y="40" text-anchor="middle">重启控制台 / 点「恢复中断录像」</text>
+
+      <path class="sv-arrow s" d="M500,56 V84"/>
+      <rect class="sv-box soft" x="190" y="88" width="620" height="62" rx="11"/>
+      <text class="sv-title" x="500" y="112" text-anchor="middle">扫描：上次仍写着「录制中」的场次 + raw 里无主的 mkv</text>
+      <text class="sv-small" x="500" y="133" text-anchor="middle">若 OBS 还在录：先替你停录并收编（最多等几秒）；最近 30 秒还在写的文件不动</text>
+
+      <path class="sv-arrow" d="M500,150 V176"/>
+      <rect class="sv-box g" x="390" y="180" width="220" height="50" rx="11"/>
+      <text class="sv-title" x="500" y="211" text-anchor="middle">找到这次录制的 raw？</text>
+
+      <!-- yes left -->
+      <path class="sv-arrow g" d="M390,205 H225 V260"/>
+      <text class="sv-lbl" x="305" y="197" text-anchor="middle">找到</text>
+      <rect class="sv-box" x="40" y="264" width="370" height="60" rx="11"/>
+      <text class="sv-title" x="225" y="288" text-anchor="middle">尝试 ffmpeg 重封装 → master.mkv</text>
+      <text class="sv-sub" x="225" y="308" text-anchor="middle">修复失败则直接搬原文件保底</text>
+
+      <path class="sv-arrow" d="M225,324 V348"/>
+      <rect class="sv-box g" x="55" y="352" width="340" height="48" rx="11"/>
+      <text class="sv-title" x="225" y="382" text-anchor="middle">成功拿到 master.mkv？</text>
+
+      <!-- yes to S1 -->
+      <path class="sv-arrow t" d="M395,376 H432 V338 H464"/>
+      <text class="sv-lbl" x="420" y="368">是</text>
+      <rect class="sv-box t" x="470" y="296" width="340" height="76" rx="11"/>
+      <text class="sv-title" x="640" y="322" text-anchor="middle">标记「已恢复」→ 自动完整分析</text>
+      <text class="sv-sub" x="640" y="342" text-anchor="middle">从账本补事件、补地图坐标</text>
+      <text class="sv-small" x="640" y="360" text-anchor="middle">正常预览 / 拖顺序 / 导出成片</text>
+
+      <!-- no from master -->
+      <path class="sv-arrow r" d="M225,400 V444 H510"/>
+      <!-- no raw path right -->
+      <path class="sv-arrow r" d="M610,205 H910 V444 H830"/>
+      <text class="sv-lbl" x="750" y="197" text-anchor="middle">没找到</text>
+
+      <!-- Q3 clips? -->
+      <rect class="sv-box g" x="515" y="446" width="320" height="50" rx="11"/>
+      <text class="sv-title" x="675" y="477" text-anchor="middle">这场有即时片段吗？</text>
+
+      <!-- yes -> S2 -->
+      <path class="sv-arrow t" d="M600,496 V520 H430 V532"/>
+      <text class="sv-lbl" x="500" y="514">有</text>
+      <rect class="sv-box t" x="240" y="536" width="380" height="58" rx="11"/>
+      <text class="sv-title" x="430" y="560" text-anchor="middle">标记「已恢复」并保留即时片段</text>
+      <text class="sv-sub" x="430" y="580" text-anchor="middle">已有 cutlist / clips 不覆盖，仍可预览排顺序</text>
+
+      <!-- no -> S3 -->
+      <path class="sv-arrow r" d="M750,496 V536"/>
+      <text class="sv-lbl" x="761" y="520">没有</text>
+      <rect class="sv-box soft" x="640" y="540" width="320" height="48" rx="11"/>
+      <text class="sv-title" x="800" y="570" text-anchor="middle">标记「中断 · 无录像」并写明原因</text>
+    </svg>
+    <figcaption><b>图 6 · 断电/崩溃后的恢复路径</b>　三种结局：修复成功自动分析；修不好但保留即时片段；什么都没有则明确标记，不静默消失。</figcaption>
+  </figure>
+
+  <h3><span class="num">04</span>补充规则与局限</h3>
+  <ul class="clean">
+    <li><b>孤儿 raw</b>（连场次目录都没了 / 开录瞬间断电）：用录像时长倒推开始时间，再在账本里找那个时间点的「进图」事件确定是哪张图，归入新场次恢复；找不到就放到 <span class="kbd">recovered</span> 图。</li>
+    <li><b>后端崩了但 OBS 还在录</b>：重启后端会自动通知 OBS 停止并收编这份录像（最多等 OBS 连接约 5 秒）；若当时没连上，OBS 停录后再点「恢复中断录像」（注意等 30 秒让文件不再更新）。</li>
+    <li><b>最近 30 秒还在被修改的 raw 视为正在录制，不会去动</b>；手动恢复请先让录像停止半分钟。</li>
+    <li><b>恢复不是百分之百</b>：mkv 断电靠重封装修复，已写入的绝大部分能保住，但最后几秒可能损坏/丢失；修不好且没有即时片段时只能标「中断·无录像」。</li>
+    <li><b>长图建议分时段</b>：单文件巨大（体积、断电风险、恢复和切片耗时都会变高）。分时段停录会立即保存片段；还没首次完整通关时同图多场次自动累积，通关后可手动合并。</li>
+  </ul>
+</section>
+
+<!-- 8 -->
+<section id="ui">
+  <div class="kicker">Console</div>
+  <h2>界面速览与首次上手</h2>
+  <div class="grid g2">
+    <div class="card sk" style="margin:0">
+      <h4>顶栏</h4>
+      <p class="small muted" style="margin:4px 0 0">品牌名、开始/停止录制、状态（待机/录制中；Celeste 运行中、OBS 已连接、磁盘剩余 GB）、项目下拉、删除地图、设置齿轮、插件、生成成片。</p>
+      <h4 style="margin-top:10px">地图区</h4>
+      <p class="small muted" style="margin:4px 0 0">房间卡片 + 段号徽章 + 连续进度线 + 检查点/出生点；缩放/平移/适配/重置布局；拖卡片记住位置。</p>
+      <h4 style="margin-top:10px">底部渲染顺序条</h4>
+      <p class="small muted" style="margin:4px 0 0">每段一格（段号/房间/标签/去向/时长/拼接子段）；拖动排序、× 移出、候选拖入、重置为智能顺序。</p>
+    </div>
+    <div class="card sk" style="margin:0">
+      <h4>右侧栏（未选房）· 项目概览</h4>
+      <p class="small muted" style="margin:4px 0 0">总房间/已通过/死亡/草莓/进度、警告；<b>录制场次</b>列表每行：状态与操作（分析中、分析失败重试、未分析分析、未并入合并、已合并撤销、恢复中断录像）。</p>
+      <h4 style="margin-top:10px">右侧栏（选中房）· 详情</h4>
+      <p class="small muted" style="margin:4px 0 0">过关顺序（该房全部段号，如 #2 #4）、尝试/死亡/片段数、<b>片段列表</b>（顺序 #N 或候选，可拖到顺序条，点击预览，候选 ＋ 追加）、删除房间。</p>
+    </div>
+  </div>
+
+  <h3>第一次使用，按这个顺序</h3>
+  <ol class="steps">
+    <li>打开设置（齿轮），确认「视频保存目录」「游戏账本目录」；点保存。</li>
+    <li>确认 OBS 用 ClearCut 配置（mkv；输出到 <span class="kbd">视频保存目录/raw</span>；WebSocket 已开），场景里有游戏画面。</li>
+    <li>点「开始录制」→ 进图正常玩：过一房等 1~2 秒，看 <span class="kbd">clips/</span> 是否出现该房片段。</li>
+    <li>故意在某房死几次再过关：死亡时不涨片段；过关后该房只有一条（可能显示拼接 ×2）。</li>
+    <li>回大厅/停录 → 等「分析中…」结束 → 地图和顺序条都已完整。</li>
+    <li>按需要拖顺序条、删格、从右侧候选拖回；点片段可预览。</li>
+    <li>点「生成成片」得到 <span class="kbd">film.mp4</span>（场次行出现「已有成片」）。</li>
+    <li>（可选）重进已通关的图补录：新场次「未并入」→ 点「合并到项目」→ 看同位置替换；不满意点「撤销合并」。</li>
+  </ol>
+</section>
+
+<!-- 9 -->
+<section id="faq">
+  <div class="kicker">FAQ</div>
+  <h2>常见问题</h2>
+  <div class="qa">
+    <div class="q"><b>死亡画面会被保存吗？</b><span>不会单独成片。只有「死前踩到了本房新检查点」时，会保留从本次开始到该检查点的推进段，用于与后面的成功段拼接；其余死亡全剪。</span></div>
+    <div class="q"><b>一个房间会出好几条片段吗？</b><span>一次成功通过 = 一条。同一房间被多次通过（如 04→04b→04→05）时每次各一条；同一房死多少次只是影响「拼接 pieces」，不会多出死亡片段。跨房传送离开也算源房一次成功通过，侧房各自出片段。</span></div>
+    <div class="q"><b>拼接 ×3 是怎么来的？</b><span>按「失败尝试」计：拼接段数 = 1 + 踩到过新检查点的失败尝试数。一次尝试内连续踩多个新检查点也只算 1 段推进（截到最后一个新检查点 +0.25s），不会因为踩了两个点就 ×3。</span></div>
+    <div class="q"><b>金草莓死亡 / 重开区域会停录或新开场次吗？</b><span>不会。两者都只重置当前房当前到访进度（progress_reset，原因为 golden/restart），同一场次继续录制；之前已结算的其他到访/房间片段保留。</span></div>
+    <div class="q"><b>拖动顺序会改我的视频文件吗？</b><span>不会。顺序只决定成片拼接与预览的先后；片段文件本身不动。自定义顺序严格按列表出片。</span></div>
+    <div class="q"><b>重录一张已通关的图，会把原来的成片弄坏吗？</b><span>默认不会：新场次是「未并入」，项目保持原样；只有点「合并到项目」才按房间叠加，且能撤销。</span></div>
+    <div class="q"><b>断电了，之前房间的视频还在吗？</b><span>已过房间的即时片段在 clips/；整场 raw 在 videos/raw/。重启后自动恢复：优先修复 raw 再整体分析；修不好时保留即时片段。极端情况（raw 损坏且没有即时片段）会标「中断·无录像」。</span></div>
+    <div class="q"><b>为什么有的房间在地图上不显示？</b><span>地图只显示进入成片的房间；未到达、失败/未成片的房间隐藏，避免干扰。</span></div>
+    <div class="q"><b>打开两个浏览器标签会出问题吗？</b><span>不会丢录像；后端是同一个，所有页面状态实时同步。录制中设置/合并/删除等修改按钮全部禁用。</span></div>
+    <div class="q"><b>为什么 20 小时的长图建议分段？</b><span>单文件巨大（体积、断电风险、恢复与切片耗时都变大）；分时段停录会立即保存片段，同图多场次在首次完整通关前自动累积、之后可手动合并。</span></div>
+    <div class="q"><b>吃草莓后死的片段会进成片吗？</b><span>不会；只作为「草莓·失败」附加片段提示补录。</span></div>
+    <div class="q"><b>预览播放的是什么文件？</b><span>已切好的片段 mp4（转码），不是原始 master.mkv；原画 master 始终保留可重切。</span></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section id="terms">
+  <div class="kicker">Glossary</div>
+  <h2>术语表</h2>
+  <table class="term">
+    <thead><tr><th style="width:22%">词</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td>场次</td><td>一次「开始录制 → 停止录制」的录像（硬盘上一个文件夹）</td></tr>
+      <tr><td>基准场次</td><td>地图第一次完整通关的场次（含）及之前的场次，构成当前项目的底子</td></tr>
+      <tr><td>到访</td><td>成功通过某房间一次；同一房可以多次到访</td></tr>
+      <tr><td>尝试</td><td>一次进房/重生到结束（过关/传送离开/死亡/读档重开/离开地图/warp/吃心）的过程</td></tr>
+      <tr><td>检查点</td><td>房间内踩到后成为新复活点的位置；同一次到访同一检查点只算第一次到达</td></tr>
+      <tr><td>拼接 / pieces</td><td>由多个保留段硬切合成的一条片段；段数 = 1 + 踩到过新检查点的失败尝试数（拼接 ×N）</td></tr>
+      <tr><td>跨房传送 / room_teleport</td><td>地图传送触发器直接换 Session.Level 并重载房间（不走碰边 TransitionTo）；mod 发 room_teleport，算源房一次成功通过</td></tr>
+      <tr><td>warp</td><td>零方向 TransitionTo（旧口径保留，不算过关）；正常地图几乎不出现</td></tr>
+      <tr><td>即时片段</td><td>录制中每过一房立刻切出保存的片段（防断电）</td></tr>
+      <tr><td>候选片段</td><td>该房存在但当前未进渲染顺序的片段，可拖回顺序条</td></tr>
+      <tr><td>段号</td><td>片段在渲染顺序里的位置（1 开始），显示在地图徽章与顺序条</td></tr>
+      <tr><td>合并 / 撤销合并</td><td>把隔离的新场次按房间叠加进项目 / 还原合并前</td></tr>
+      <tr><td>已恢复</td><td>从异常中断恢复出来的场次（含保留即时片段的场次）</td></tr>
+      <tr><td>中断 · 无录像</td><td>上次声明在录制，但既无 master 也无 raw，无法恢复</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div><b style="color:#cfe0f1">Celeste Auto Run Cut desk · 蔚蓝跑图自动剪辑台</b>　—　《蔚蓝》跑图自动录制与剪辑台（过关即切片，自动剪掉死亡重试、拼接检查点、按合理顺序出成片）。全部本机运行，数据与录像保存在你的硬盘中。内部标识沿用 <span class="kbd">ClearCut</span>（目录/账本路径/程序名，兼容旧录像与配置）。</div>
+    <div>更多：<span class="kbd">README.md</span>　·　<span class="kbd">docs/软件介绍-功能与片段选择逻辑.md</span>　·　<span class="kbd">docs/契约.md</span>　·　<span class="kbd">docs/v3-接口契约.md</span></div>
+    <div>本文档为功能介绍与逻辑说明，不含代码实现细节。</div>
+  </div>
+</footer>
+
+</body>
+</html>

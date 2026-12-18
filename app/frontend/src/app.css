@@ -1,0 +1,818 @@
+/* ============================================================
+   Celeste Auto Run Cut desk · 蔚蓝跑图自动剪辑台 — 全局设计令牌与基础样式
+   深色低饱和（Linear/Figma 式克制）：细边框 + 层级底色，不用重阴影/霓虹/渐变轰炸
+   ============================================================ */
+
+:root {
+  color-scheme: dark;
+
+  /* 底色层级 */
+  --bg-0: #0e1116;
+  --bg-1: #12161c;
+  --bg-2: #171c24;
+  --bg-3: #1e242e;
+  --card: #1a2028;
+
+  /* 边框 */
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.13);
+
+  /* 文字 */
+  --text-1: #e6e9ee;
+  --text-2: #9aa4b2;
+  --text-3: #6b7480;
+
+  /* 强调色（低饱和） */
+  --teal: #5dcaa5;
+  --teal-bright: #9fe1cb;
+  --teal-fill: rgba(93, 202, 165, 0.12);
+  --amber: #ef9f27;
+  --purple: #afa9ec;
+  --red: #f09595;
+  --rose: #e8a2b4;
+
+  /* 字体 */
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-mono:
+    ui-monospace, 'Cascadia Code', 'Cascadia Mono', 'JetBrains Mono', 'SF Mono', Menlo, Consolas,
+    monospace;
+
+  --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg-0);
+  color: var(--text-1);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+  text-rendering: optimizeLegibility;
+}
+
+#app {
+  height: 100%;
+}
+
+::selection {
+  background: rgba(93, 202, 165, 0.26);
+  color: var(--text-1);
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+}
+
+button,
+select,
+input,
+textarea {
+  font-family: inherit;
+}
+
+/* 细暗滚动条 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* 键盘焦点可见（鼠标点击不显示） */
+:focus {
+  outline: none;
+}
+
+button:focus-visible,
+select:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid rgba(93, 202, 165, 0.65);
+  outline-offset: 2px;
+}
+
+/* 等宽数字 */
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* ============================================================
+   通用按钮
+   ============================================================ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  color: var(--text-1);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background 0.14s var(--ease),
+    border-color 0.14s var(--ease),
+    color 0.14s var(--ease),
+    opacity 0.14s var(--ease);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--bg-3);
+  border-color: var(--border-strong);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: rgba(93, 202, 165, 0.15);
+  border-color: rgba(93, 202, 165, 0.42);
+  color: var(--teal-bright);
+  font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: rgba(93, 202, 165, 0.23);
+  border-color: rgba(93, 202, 165, 0.6);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-2);
+}
+
+/* 录制开关 */
+.btn-record {
+  height: 32px;
+  padding: 0 11px;
+  gap: 6px;
+  color: var(--teal-bright);
+  background: rgba(93, 202, 165, 0.13);
+  border-color: rgba(93, 202, 165, 0.4);
+  font-weight: 600;
+}
+
+.btn-record:hover:not(:disabled) {
+  background: rgba(93, 202, 165, 0.2);
+  border-color: rgba(93, 202, 165, 0.58);
+}
+
+.btn-record.stop {
+  color: #f1b6b6;
+  background: rgba(240, 149, 149, 0.08);
+  border-color: rgba(240, 149, 149, 0.32);
+}
+
+.btn-record.stop:hover:not(:disabled) {
+  background: rgba(240, 149, 149, 0.14);
+  border-color: rgba(240, 149, 149, 0.48);
+}
+
+.btn-record.busy {
+  cursor: progress;
+}
+
+/* 加载旋转 */
+.spin {
+  display: inline-flex;
+  animation: cc-spin 0.9s linear infinite;
+}
+
+@keyframes cc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============================================================
+   插件面板挂载点
+   ============================================================ */
+
+.panel-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 内建插件：侧栏底部「实时判定」面板 */
+.cc-live {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 11px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.cc-live-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  letter-spacing: 0.02em;
+}
+
+.cc-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4c5562;
+  flex: none;
+}
+
+.cc-live.is-recording .cc-live-dot {
+  background: var(--teal-bright);
+  box-shadow: 0 0 0 3px rgba(93, 202, 165, 0.15);
+}
+
+.cc-live.is-error .cc-live-dot {
+  background: var(--red);
+}
+
+.cc-live-phase {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0 6px;
+  line-height: 1.65;
+  white-space: nowrap;
+}
+
+.cc-live-phase[data-phase='recording'] {
+  color: var(--teal-bright);
+  border-color: rgba(93, 202, 165, 0.3);
+  background: rgba(93, 202, 165, 0.08);
+}
+
+.cc-live-phase[data-phase='armed'] {
+  color: var(--purple);
+  border-color: rgba(175, 169, 236, 0.3);
+  background: rgba(175, 169, 236, 0.08);
+}
+
+.cc-live-phase[data-phase='error'] {
+  color: var(--red);
+  border-color: rgba(240, 149, 149, 0.32);
+  background: rgba(240, 149, 149, 0.08);
+}
+
+.cc-live-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 6px 14px;
+}
+
+.cc-live-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cc-live-label {
+  font-size: 10px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.cc-live-val {
+  font-size: 12px;
+  color: var(--text-1);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   地图画布：房间卡片（SVG 全局样式）
+   ============================================================ */
+
+.room-card {
+  cursor: pointer;
+}
+
+.room-card.is-dragging {
+  cursor: grabbing;
+}
+
+.room-rect {
+  stroke-width: 1.1;
+  vector-effect: non-scaling-stroke;
+  transition:
+    fill 0.14s ease,
+    stroke 0.14s ease;
+}
+
+.room-rect.s-cleared {
+  fill: #1b2d2c;
+  stroke: rgba(93, 202, 165, 0.5);
+}
+
+.room-rect.s-tried {
+  fill: #252219;
+  stroke: rgba(239, 159, 39, 0.4);
+}
+
+.room-rect.s-unvisited {
+  fill: #171b22;
+  stroke: rgba(255, 255, 255, 0.1);
+}
+
+.room-card.s-cleared:hover .room-rect {
+  fill: #223a37;
+  stroke: rgba(159, 225, 203, 0.85);
+}
+
+.room-card.s-tried:hover .room-rect {
+  fill: #2f2a1b;
+  stroke: rgba(239, 159, 39, 0.72);
+}
+
+.room-card.s-unvisited:hover .room-rect {
+  fill: #202631;
+  stroke: rgba(255, 255, 255, 0.28);
+}
+
+/* 房间内容层（文字/徽标）：位于通关路径之上，不拦截指针事件 */
+.room-fg {
+  pointer-events: none;
+}
+
+/* 当前实时房间：脉冲描边 */
+.live-ring {
+  fill: none;
+  stroke: var(--teal-bright);
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  animation: cc-live-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes cc-live-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    stroke-width: 1.2;
+  }
+  50% {
+    opacity: 0.95;
+    stroke-width: 2.1;
+  }
+}
+
+/* 选中房间：亮色外环 */
+.room-ring {
+  fill: none;
+  stroke: rgba(230, 233, 238, 0.88);
+  stroke-width: 1.7;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* 状态点（颜色 + 文字双编码） */
+.state-dot.dot-cleared {
+  fill: var(--teal);
+}
+
+.state-dot.dot-tried {
+  fill: none;
+  stroke: #efb04c;
+}
+
+.state-dot.dot-unvisited {
+  fill: #5a6472;
+}
+
+/* 文字 */
+.room-name {
+  fill: var(--text-1);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+}
+
+.room-name.simple {
+  fill: #dde2e9;
+  font-weight: 560;
+}
+
+.room-card.s-unvisited .room-name {
+  fill: var(--text-2);
+  font-weight: 520;
+}
+
+.state-text {
+  pointer-events: none;
+}
+
+.state-text.s-cleared {
+  fill: #8fdcc2;
+}
+
+.state-text.s-tried {
+  fill: #e5ad5d;
+}
+
+.state-text.s-unvisited {
+  fill: var(--text-3);
+}
+
+.room-meta {
+  fill: var(--text-3);
+  font-family: var(--font-mono);
+  pointer-events: none;
+}
+
+.room-meta.dim {
+  fill: #59626e;
+  font-family: var(--font-sans);
+}
+
+/* 序号小标记 */
+.order-pill {
+  fill: rgba(14, 17, 22, 0.9);
+  stroke: rgba(93, 202, 165, 0.55);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.order-text {
+  fill: var(--teal-bright);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.order-pill.pass {
+  fill: rgba(34, 26, 12, 0.92);
+  stroke: rgba(239, 159, 39, 0.68);
+}
+
+.order-text.pass {
+  fill: #f2bd6f;
+}
+
+.order-plain {
+  fill: rgba(159, 225, 203, 0.82);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.order-plain.dot {
+  fill: rgba(230, 233, 238, 0.82);
+}
+
+/* ♥ 吃心标记 */
+.heart-badge {
+  fill: rgba(232, 162, 180, 0.14);
+  stroke: rgba(232, 162, 180, 0.44);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.heart-glyph {
+  fill: var(--rose);
+  pointer-events: none;
+}
+
+/* 当前实时标签 */
+.live-chip {
+  fill: var(--teal-bright);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* ============================================================
+   单线通关路径（位于房间底板之上、文字与徽标之下）
+   ============================================================ */
+.route-layer {
+  pointer-events: none;
+}
+
+/* 主路径：房间内部穿行 / 同侧折返弧线 + 跨房连接线（同一条视觉线） */
+.route-line {
+  fill: none;
+  stroke: #5dcaa5;
+  stroke-width: 2.05px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.86;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  filter: drop-shadow(0 0 1.2px rgba(8, 12, 16, 0.85));
+  transition:
+    stroke 0.14s ease,
+    opacity 0.14s ease,
+    stroke-width 0.14s ease;
+}
+
+.route-line.active {
+  stroke: #a3e6cf;
+  stroke-width: 2.6px;
+  opacity: 1;
+}
+
+.route-line.dim {
+  opacity: 0.24;
+}
+
+/* 方向箭头（落在连接线中点或目标房间近入口处；吃心房落在 ❤️ 前） */
+.route-arrow {
+  fill: #86e0c2;
+  stroke: rgba(8, 12, 16, 0.85);
+  stroke-width: 0.85px;
+  paint-order: stroke;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.96;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
+  transition:
+    opacity 0.14s ease,
+    fill 0.14s ease;
+}
+
+.route-arrow.active {
+  fill: #c2f2e2;
+  opacity: 1;
+}
+
+.route-arrow.dim {
+  opacity: 0.24;
+}
+
+/* 起点 / 终点点标记 */
+.route-dot {
+  fill: #86e0c2;
+  stroke: rgba(8, 12, 16, 0.85);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+
+.route-dot.end {
+  fill: #16211f;
+  stroke: #86e0c2;
+  stroke-width: 1.8px;
+}
+
+.route-dot.active {
+  fill: #c2f2e2;
+}
+
+.route-dot.dim {
+  opacity: 0.24;
+}
+
+/* 候选路径（未实际走过的 forward_path 相邻对）：低透明度细虚线，悬停/选中房间时高亮 */
+.route-candidate {
+  fill: none;
+  stroke: #93c8b5;
+  stroke-width: 1.2px;
+  stroke-linecap: round;
+  stroke-dasharray: 3 4;
+  opacity: 0;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+
+/* 仅在悬停 / 选中端点房间时显示：低透明度细虚线，不与主绿线混在一起 */
+.route-candidate.active {
+  opacity: 0.78;
+  stroke: #a3e6cf;
+}
+
+.route-candidate.dim {
+  opacity: 0;
+}
+
+/* ============================================================
+   v3 连续进度线（project.visits）：亮青绿主线 / 检查点 / 未踩出生点
+   ============================================================ */
+.visit-line {
+  fill: none;
+  stroke: #7fe3c2;
+  stroke-width: 2.2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.96;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  filter: drop-shadow(0 0 1.3px rgba(8, 12, 16, 0.9));
+  transition:
+    stroke 0.14s ease,
+    opacity 0.14s ease,
+    stroke-width 0.14s ease;
+}
+
+.visit-line.active {
+  stroke: #c2f7e6;
+  stroke-width: 2.8px;
+  opacity: 1;
+}
+
+.visit-line.dim {
+  opacity: 0.22;
+}
+
+.visit-arrow {
+  fill: #9cead0;
+  stroke: rgba(8, 12, 16, 0.86);
+  stroke-width: 0.8px;
+  paint-order: stroke;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.96;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+  transition:
+    opacity 0.14s ease,
+    fill 0.14s ease;
+}
+
+.visit-arrow.active {
+  fill: #ddfff3;
+  opacity: 1;
+}
+
+.visit-arrow.dim {
+  opacity: 0.22;
+}
+
+.visit-dot {
+  stroke: rgba(8, 12, 16, 0.86);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+
+.visit-dot.enter {
+  fill: #a6f3db;
+}
+
+.visit-dot.exit {
+  fill: #16211f;
+  stroke: #8fe4c9;
+  stroke-width: 1.6px;
+}
+
+.visit-dot.active {
+  fill: #ddfff3;
+}
+
+.visit-dot.dim {
+  opacity: 0.22;
+}
+
+.visit-checkpoint circle {
+  fill: #221a0d;
+  stroke: #ffc76b;
+  stroke-width: 1.6px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.visit-checkpoint text {
+  fill: #ffd58d;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.visit-checkpoint.active circle {
+  fill: #3a2a12;
+  stroke: #ffe0a4;
+}
+
+.visit-checkpoint.active text {
+  fill: #fff0d2;
+}
+
+.visit-checkpoint.dim {
+  opacity: 0.25;
+}
+
+.visit-spawn-dot {
+  fill: rgba(18, 22, 28, 0.25);
+  stroke: rgba(255, 255, 255, 0.26);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* 吃心大心（卡片正中） */
+.heart-big {
+  fill: #ee8ea0;
+  stroke: rgba(16, 10, 14, 0.82);
+  stroke-width: 1.3;
+  paint-order: stroke;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45));
+}
+
+/* 🍓 草莓角标 */
+.berry-glyph {
+  pointer-events: none;
+  user-select: none;
+}
+
+.berry-glyph.simple {
+  paint-order: normal;
+}
+
+/* ============================================================
+   无障碍：减少动态效果
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .live-ring {
+    animation: none !important;
+    opacity: 0.85;
+  }
+
+  .spin {
+    animation: none !important;
+  }
+}

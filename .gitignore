@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.pyc
+
+# Runtime output / local state
+videos/
+settings.json
+_logs/
+*.log
+
+# Frontend
+app/frontend/node_modules/
+app/frontend/dist/
+
+# Rust backend build artifacts / local runtime state
+app/backend/target/
+app/backend/obs.json
+app/backend/token.txt
+
+# C# mod build artifacts
+mod/ClearCut/bin/
+mod/ClearCut/obj/
+
+# Vendored / large runtime binaries (download ffmpeg yourself)
+tools/ffmpeg/
+
+# Local-only research, test data, private notes, backups and test scratch
+research/
+testdata/
+docs/plans/
+docs/实机测试指南.md
+tools/sj_audit.py
+tools/sj_map_dataset.py
+tools/celeste_bin.py
+backups/
+tests/.e2e/
+.workbuddy/

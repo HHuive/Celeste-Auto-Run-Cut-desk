@@ -1,0 +1,7 @@
+{
+  "id": "hello-world",
+  "name": "Hello World",
+  "version": "1.0.0",
+  "entry": "index.js",
+  "description": "最小示例插件：在工具栏挂载状态小组件，并注册一条示例命令"
+}
