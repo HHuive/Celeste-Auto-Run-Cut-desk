@@ -35,3 +35,9 @@ tools/celeste_bin.py
 backups/
 tests/.e2e/
 .workbuddy/
+
+# Release build outputs / packaging caches
+dist/
+packaging/build/
+packaging/.cache/
+tools/python/

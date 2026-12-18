@@ -395,7 +395,15 @@ pub fn load_config(cli: &Cli) -> Config {
         .or_else(|| env_nonempty("CELESTECUT_PORT").and_then(|v| v.parse::<u16>().ok()))
         .unwrap_or(8765);
     let token = load_or_create_token(&backend_dir);
-    let python = env_nonempty("CELESTECUT_PYTHON").unwrap_or_else(|| "python".to_string());
+    let python = env_nonempty("CELESTECUT_PYTHON").unwrap_or_else(|| {
+        // 安装包会在 <软件目录>/tools/python 放一份嵌入式 Python：优先用它，用户无需自己装 Python。
+        let bundled = software_root.join("tools").join("python").join("python.exe");
+        if bundled.is_file() {
+            bundled.to_string_lossy().to_string()
+        } else {
+            "python".to_string()
+        }
+    });
     let cut_py = env_nonempty("CELESTECUT_CUT_PY")
         .map(PathBuf::from)
         .unwrap_or_else(|| project_root.join("tools").join("cut.py"));

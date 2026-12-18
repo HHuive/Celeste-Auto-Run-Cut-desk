@@ -12,6 +12,22 @@
 
 ## 中文说明
 
+### 直接下载安装（普通玩家，推荐）
+
+不懂代码、不想装 Rust / Node / Python 也能用：到 [GitHub Releases](https://github.com/HHuive/Celeste-Auto-Run-Cut-desk/releases/latest) 下载 **`CelesteAutoRunCutDesk-Setup-3.5.0.exe`**（约 40 MB，单文件已内置本地后台、网页控制台、剪辑脚本、ffmpeg、Python 运行时和 mod zip）。
+
+1. 双击安装包，确认安装目录（默认 `%LOCALAPPDATA%\Programs\CelesteAutoRunCutDesk`，不需要管理员权限），点 **开始安装**。
+2. 勾选 **「同时把 mod 安装到 Celeste \ Mods \ ClearCut」**（默认勾选），确认 Celeste 安装目录：
+   - 安装器会自动探测常见 Steam 位置；探测不到就点「浏览…」选含 `Celeste.exe` 的文件夹；
+   - 暂时找不到也可以继续装，之后把 `<安装目录>\mod\ClearCut.zip` 解压到 `Celeste\Mods\ClearCut` 即可（zip 内部就是 `everest.yaml` 与 `bin\ClearCut.dll`）。
+3. 安装只需几秒；完成后桌面 / 开始菜单会出现 **Celeste Auto Run Cut desk** 快捷方式。
+4. 双击快捷方式（`CelesteAutoRunCutDesk.exe`）：自动拉起 OBS（如果没开）、启动本地后台、打开浏览器控制台 `http://127.0.0.1:8765`；小窗口里可「打开控制台网页 / 打开视频目录 / 停止后台并退出」。
+5. 前提：电脑上已装 **Celeste + Everest** 和 **OBS Studio**，并在 OBS 里开启 WebSocket 服务（OBS 菜单 **工具 → WebSocket 服务器设置** → 勾选启用，默认端口 4455）。安装器若检测到本机 OBS 的 WebSocket 配置，会自动把密码/端口写进 `<安装目录>\app\backend\obs.json`；没检测到就在那里手动填，或让 OBS 不开密码。
+6. 装完回到游戏正常玩即可：进图自动开录 → 过房自动出片段 → 回大厅自动停录 → 页面里调顺序 / 生成成片。
+
+> 也可以只下载 Release 里的独立启动器 `CelesteAutoRunCutDesk.exe`（约 25 KB）去替换已有安装目录里的同名文件。
+
+
 ### 一句话看懂它有什么用
 
 你只管正常玩《蔚蓝》，**剪辑的事交给它**：它会知道你在哪一局、哪一次尝试真正过了房间，自动把死亡、等待、走错的画面剪掉，只留下每次成功过关的干净片段，并且按一张图「实际是怎么被探索出来的」顺序拼成成片。
@@ -92,7 +108,9 @@ tools/cut.py + ffmpeg
 
 > 如果你只是在改了源码后重新用：只重新编译你改的那一部分即可（改 mod 只跑第 2 步，改剪辑脚本只需第 3 步的 ffmpeg，改网页只跑第 4 步）。
 
-### 教程：从下载到导出成片
+### 方式二：从源码构建运行（开发者 / 想自己编译）
+
+> 普通玩家用上面的安装包就行；下面是给开发者、或想自己改代码后重新打包的步骤。
 
 #### 第 1 步：下载代码
 
@@ -270,6 +288,16 @@ Celeste-Auto-Run-Cut-desk/
 └─ .gitignore                   忽略录像、构建产物、obs.json、token 等本机内容
 ```
 
+### 自己打包安装包 / 启动器
+
+仓库自带打包脚本（需要 MinGW-w64 `gcc` 在 PATH 中；并先备好 `tools/ffmpeg/bin/ffmpeg.exe`）：
+
+```bash
+python packaging/build.py
+```
+
+产物在 `dist/`：`CelesteAutoRunCutDesk.exe`（独立启动器）和 `CelesteAutoRunCutDesk-Setup-3.5.0.exe`（单文件安装包，约 40 MB）。脚本会自动编译后台、前端与 mod，下载 Python 嵌入式运行时，把全部必要组件与 `mod/ClearCut.zip` 打进安装包。开发接口契约与更多说明见 [`packaging/README.md`](packaging/README.md)。
+
 ### 更多文档与开发
 
 - 图文版介绍（含判定流程图，推荐先看）：[`docs/蔚蓝跑图自动剪辑台-软件介绍.html`](docs/蔚蓝跑图自动剪辑台-软件介绍.html)
@@ -297,6 +325,19 @@ cd app/frontend && npm run check       # 前端类型检查
 **Celeste Auto Run Cut desk** (Chinese: **蔚蓝跑图自动剪辑台**) is a local recording console and automatic replay cutter for Celeste (with Everest mods, especially custom/modded maps). You play normally; it records with OBS, watches what actually happens in game through a small Everest mod, cuts a clean clip every time you clear a room (deaths and retries removed, checkpoint progress spliced back in), and finally exports a full-map film in a sensible order.
 
 > The legacy name / internal id **ClearCut** is still used for folders, the mod DLL, the ledger directory, the console executable and environment variables to keep old recordings and configs working. The product name shown in the UI and docs is **Celeste Auto Run Cut desk**.
+
+### Download & install (recommended for players)
+
+No Rust / Node / Python toolchain needed: download **`CelesteAutoRunCutDesk-Setup-3.5.0.exe`** from [GitHub Releases](https://github.com/HHuive/Celeste-Auto-Run-Cut-desk/releases/latest) (~40 MB single EXE; bundles the local backend, web console, cutter script, ffmpeg, an embedded Python runtime and the mod zip).
+
+1. Run the installer (default install dir `%LOCALAPPDATA%\Programs\CelesteAutoRunCutDesk`; no admin rights required) and click Install.
+2. Keep **"Install mod into Celeste \ Mods \ ClearCut"** checked and confirm the Celeste folder (auto-detected; browse to the folder containing `Celeste.exe` if needed). If Celeste is not found you can still install and later extract `<install dir>\mod\ClearCut.zip` into `Celeste\Mods\ClearCut`.
+3. Desktop / Start Menu shortcuts are created as **Celeste Auto Run Cut desk**.
+4. Run `CelesteAutoRunCutDesk.exe`: it starts OBS if needed, launches the local backend, opens the web console at `http://127.0.0.1:8765`, and keeps a small window (Open console page / Open videos folder / Stop backend & exit).
+5. Prerequisites: Celeste + Everest and OBS Studio with the WebSocket server enabled (**Tools → WebSocket Server Settings → Enable**, default port 4455). The installer reads your local OBS WebSocket password/port into `app\backend\obs.json` when available; otherwise edit that file or leave OBS without a password.
+6. Play normally: recording starts when you enter a map, clips appear as you clear rooms, analysis runs when you return to the lobby, then reorder and export the film in the browser.
+
+> The standalone launcher `CelesteAutoRunCutDesk.exe` (~25 KB) is also attached to the Release if you only want to update the launcher.
 
 ### What it does for you
 
@@ -331,7 +372,9 @@ Everything runs locally on `127.0.0.1`; nothing is uploaded and the repository c
 - Node.js 18+ (only to build the web UI)
 - ffmpeg (not included; put `ffmpeg.exe` in `tools/ffmpeg/bin/ffmpeg.exe`; `ffprobe.exe` optional)
 
-### Tutorial: from clone to film
+### Option B: Build from source (developers)
+
+> Regular players should use the installer above; the steps below are for developers or rebuilding from source.
 
 #### 1) Clone
 
@@ -454,11 +497,19 @@ python tools/salvage.py --video "D:\Tools\Celeste-Auto-Run-Cut-desk\videos\raw\y
 - `app/frontend/` — Svelte 5 + Vite web console
 - `app/plugins/hello-world/` — example frontend plugin
 - `tools/` — `cut.py`, `salvage.py`, `make_launcher.py`, tests
+- `packaging/` — native C launcher/installer sources + `build.py` (one-command release builder)
 - `docs/` — illustrated guide + Markdown rules + interface contracts (Chinese)
   - [`docs/蔚蓝跑图自动剪辑台-软件介绍.html`](docs/蔚蓝跑图自动剪辑台-软件介绍.html) — illustrated guide with flowcharts (recommended)
   - [`docs/软件介绍-功能与片段选择逻辑.md`](docs/软件介绍-功能与片段选择逻辑.md) — rules for clip selection
   - [`docs/契约.md`](docs/契约.md), [`docs/v3-接口契约.md`](docs/v3-接口契约.md) — interface contracts
 - `tests/e2e_console.py` — end-to-end test script (needs OBS; `--skip-obs` supported)
+
+Build the release EXE / installer yourself (needs MinGW-w64 `gcc` and `tools/ffmpeg/bin/ffmpeg.exe`):
+
+```bash
+python packaging/build.py
+# -> dist/CelesteAutoRunCutDesk.exe, dist/CelesteAutoRunCutDesk-Setup-3.5.0.exe
+```
 
 Tests:
 

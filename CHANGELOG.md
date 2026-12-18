@@ -5,6 +5,7 @@
 ## v3.5 — 2026-12-18
 
 - **更名**：产品名为 **Celeste Auto Run Cut desk · 蔚蓝跑图自动剪辑台**（原 ClearCut · 蔚蓝过关切片）。界面标题/顶栏、Everest 模组显示名、启动脚本标题、后端启动信息与使用说明、README 与文档同步新名称；图文介绍改名 `docs/蔚蓝跑图自动剪辑台-软件介绍.html`。
+- **Windows 安装器 / 启动器**：新增原生 C 编写的启动器 `CelesteAutoRunCutDesk.exe`（拉起 OBS、启动后台、打开网页，小窗口可停后台）与单文件安装器 `CelesteAutoRunCutDesk-Setup-3.5.0.exe`（内置后台、网页控制台、`cut.py`、ffmpeg、嵌入式 Python 运行时与 `mod/ClearCut.zip`；安装时可勾选把 mod 直接装进 `Celeste\Mods\ClearCut`，自动读取 OBS WebSocket 密码写 `obs.json`，创建桌面/开始菜单快捷方式）。后端优先使用 `<软件目录>/tools/python/python.exe`，打包版用户无需自装 Python。打包脚本 `packaging/build.py`。
 - **兼容**：旧名/内部代号 `ClearCut` 保留在 `mod/ClearCut/` 与 `ClearCut.dll`、游戏账本目录 `<Celeste>/ClearCut/`、后端程序 `clearcut-console.exe`、环境变量 `CELESTECUT_*`、OBS 配置示例名等内部标识中，已有录像/场次/设置无需迁移。
 
 ## v3.4 — 2026-12-18
